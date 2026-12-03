@@ -1,0 +1,7 @@
+/* Key results drawn in the figures' accent. Shared roles, colors and marks come
+   from Figure.module.css. */
+
+/* A chart label in the accent, for the line or point it names. */
+.accentText {
+  color: var(--accent);
+}
