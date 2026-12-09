@@ -1,0 +1,2682 @@
+%% Crowded Execution under Singular Price Impact -- manuscript for Mathematical Finance (main text file)
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,booktabs,enumitem,setspace}
+\usepackage[authoryear]{natbib}
+\usepackage{xcolor}
+\usepackage[hypertexnames=false,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+  bookmarksnumbered=true]{hyperref}
+\urlstyle{same}
+
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\xbar}{\bar{x}}
+\newcommand{\Lp}{L}
+\newcommand{\Lf}{L^{*}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\PoA}{\mathrm{PoA}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\setlist[enumerate]{label=(\roman*),leftmargin=2.2em}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{3em}
+
+%% Author-date citations in APA style: "and" in the text, "&" inside parentheses, and the full list of
+%% authors at the first citation of a work with three to five authors.
+\makeatletter
+\DeclareRobustCommand{\citeand}{\ifNAT@swa\&\else and\fi}
+\NAT@longnamestrue
+\makeatother
+\providecommand{\doi}{}
+\renewcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+%% No extra space between the entries of the reference list (the lines themselves stay double-spaced).
+\setlength{\bibsep}{0pt}
+\doublespacing
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Crowded Execution under Singular Price Impact\par}
+\medskip
+Letao (Theodore) Ouyang\par
+Independent Researcher, Nashua, NH 03062, USA\par
+\href{mailto:theodore.oy2025@gmail.com}{theodore.oy2025@gmail.com} \textperiodcentered\ \href{mailto:10@alumni.duke.edu}{10@alumni.duke.edu}\par
+ORCID: \href{https://orcid.org/0009-0007-0554-214X}{0009-0007-0554-214X}\par
+\end{center}
+
+\section*{Abstract}
+When several traders execute overlapping positions over a common horizon under transient price impact, trading ahead of competitors lowers execution cost. Under exponential decay, the continuous-time game has no Nash equilibrium without extra trading costs; for convex, nonincreasing kernels with an integrable singularity at the origin, including the power laws measured in order-flow data, at most one equilibrium was known to exist. We prove that an equilibrium exists for all inventories and arises as the limit of regularized games. Each trader executes the average inventory along a crowd schedule and her deviation from it along a residual schedule; existence and uniqueness also hold for sellers who may not buy. Both schedules belong to a one-parameter family of equilibrium measures for a non-symmetric potential-theoretic problem in which kernel convexity replaces the maximum principle. By time reversal and a Gram identity, every cost in the game is determined by one function of the parameter. Total cost is at most $2N/(N+1)$ times the cooperative cost, a sharp bound, and the first trader to leave a cooperative schedule gains. For power kernels, the equilibrium schedules are explicit.
+
+\medskip
+\noindent\textbf{Keywords:} optimal execution; transient price impact; Nash equilibrium; singular kernel; equilibrium measure; price of anarchy; predatory trading.
+
+\noindent\textbf{JEL classification:} C72, G12, G14, G23.
+
+\noindent\textbf{MSC 2020:} 91G10, 91A06, 31C15, 45E10, 60G52.
+
+\section*{Practitioner points}
+\begin{itemize}
+\item When $N$ institutions liquidate overlapping positions over a common horizon, uncoordinated selling raises total execution cost by a factor of at most $2N/(N+1)$ relative to a coordinated sale, and thus never more than doubles it. With six traders and the impact-decay exponent $0.42$ measured in equity data, the extra cost is about $16\%$.
+\item In equilibrium, each trader executes the average position on an early crowd schedule and her deviation from the average on a late residual schedule. For a given aggregate position her cost is affine in her own holding: above-average holdings incur a higher per-unit cost, whereas a trader sufficiently below the average profits by selling early with the crowd and buying back later.
+\item A slow-selling agreement is not self-enforcing: the first participant to defect gains, whereas those who adhere to it always pay more than under full cooperation, and pay more than in an uncoordinated liquidation once the share of defectors exceeds a threshold of at most about one-third. With six traders and the impact-decay exponents measured in equity data, one or two defections suffice.
+\end{itemize}
+
+
+\section{Introduction}\label{sec:intro}
+
+On the evening of 25~March 2021, Archegos Capital Management informed its prime brokers that it held \$120 billion
+of gross exposure against \$9--10 billion of equity and asked them to refrain from declaring a default while it
+unwound its positions; the brokers declined. On 27~March they discussed a managed liquidation without Archegos in
+which an independent party would set the pace of each bank's sales. Three banks declined and three signed; the
+three signatories bore \$8.5 billion of the \$9.9 billion in reported losses, while two of the three that declined
+do not appear among the counterparties with losses \citep{CSreport,USAmemo}. A related episode occurred during the
+week of 6~August 2007, when quantitative equity funds simultaneously unwound overlapping portfolios; a benchmark
+contrarian strategy lost $6.85\%$ over three days (twelve daily standard deviations) before recovering $5.92\%$ on
+the fourth \citep{KL2007,KL}.
+
+In both episodes, several institutions had to liquidate overlapping positions over a common horizon in the
+knowledge that competitors faced the same deadline, while the price impact of each sale decayed only gradually, or
+in part permanently. A trader who sells early avoids the price concessions generated by competitors' subsequent
+sales, whereas one who waits benefits from the partial decay of their earlier impact. We study the Nash
+equilibrium of this liquidation game, its aggregate and individual costs, and the instability of standstill
+agreements, including the division of losses under partial adherence. The 2021 episode motivates this strategic
+question; we do not aim to match the level of its dollar losses, which largely reflected permanent price drops and
+discounted block sales outside our continuous-flow model (Section~\ref{sec:archegos}).
+
+We work in the continuous-time execution game with transient price impact. Each of $N$ traders must execute an
+initial inventory $x_i$ by a common horizon $T$, the unaffected price is a martingale, and at time $t$ trades
+occur at a price displaced by
+\[
+  \sum_{j=1}^N\int_{[0,t)}G(t-s)\,\mu_j(\dd s),
+\]
+where $\mu_j$ is trader $j$'s cumulative order-flow measure and $G$ is a nonincreasing decay kernel. For the
+exponential kernel of \citet{OW}, the discrete-time equilibrium strategies of \citet{SZ} alternate between buying
+and selling across consecutive trading dates unless transaction costs exceed a threshold, and these oscillations
+persist in the high-frequency limit \citep{SSZ,NP}. In continuous time, \citet{CN1} show that no Nash equilibrium
+exists without additional trading costs: an equilibrium is obtained if one adds a quadratic penalty on the trading
+rate, or if and only if one imposes a specific time-dependent penalty on block trades, whereas allowing randomized
+strategies does not yield an equilibrium \citep{CN2}.
+
+Empirically, however, price impact does not decay exponentially: estimated price responses to trades decay
+approximately as a power of lag, with exponents between about $0.1$ and $0.5$ \citep{BGPW,BKP,MLKB}, so the
+implied kernel diverges at zero; power-law decay also emerges from no-arbitrage restrictions in Hawkes order-flow
+models \citep{JR}. In the conclusion of their paper, \citet{CN1} observe that a singular kernel charges an
+infinite cost to block trades, so that an equilibrium may exist without extra regularization.
+\citet[Theorem~6.8]{CN2} extend their de-randomization and uniqueness results to kernels with $G(0+)=\infty$ and
+point out that this theorem makes no assertion about the existence of an equilibrium, a question on which they
+know of no work. In this paper we prove that a Nash equilibrium exists for every inventory profile and
+characterize its structure and costs.
+
+\subsection{The equilibrium}
+
+Let $G$ be nonnegative, nonincreasing and convex on $(0,\infty)$, integrable at the origin, with
+$G(0+)=\infty$. This is the kernel class of \citet{CN2}, and it allows an additive positive constant representing
+permanent impact. Admissible strategies are signed measures whose total variation has finite energy, so strategies
+cannot have atoms. Trader $i$'s first-order condition requires her marginal impact cost at time $t$---the price
+displacement from all traders' past order flow plus the displacement that trading at $t$ adds to her own
+subsequent trades---to be constant over $[0,T]$. If we average these conditions over $i$, we obtain an integral
+equation that weights past flow by $N$ and future flow by $1$; subtracting this average from trader $i$'s
+condition eliminates past flow. Both equations are special cases of the one-parameter problem of finding, for
+$\theta\ge0$, a probability measure $m_\theta$ on $[0,T]$ and a constant $c_\theta$ such that
+\begin{equation}\label{eq:intro-family}
+  \theta\int_{[0,t)}G(t-s)\,m_\theta(\dd s)+\int_{(t,T]}G(s-t)\,m_\theta(\dd s)=c_\theta
+  \qquad\text{for quasi-every }t\in[0,T],
+\end{equation}
+that is, outside a set of measure zero for every finite-energy strategy. For $\theta=1$, \eqref{eq:intro-family}
+characterizes the classical symmetric equilibrium measure of $[0,T]$ under $G(|t-s|)$, which is the optimal
+single-trader schedule $m_1$ \citep{GSS}. For $\theta\ne1$ the integral operator is non-symmetric and is not the
+gradient of an energy functional. We prove existence by solving a variational inequality on finite-dimensional
+subsets of probability measures and passing to a weak limit: on any open interval outside the support of the limit
+measure, convexity of $G$ implies that the left-hand side of~\eqref{eq:intro-family} is convex in $t$ and bounded
+above by $c_\theta$ at both endpoints. Convexity of $G$ thus replaces the potential-theoretic maximum principle
+(Theorem~\ref{thm:family}), and no continuity bound of the directed bilinear form in terms of the energy is
+needed.
+
+The execution game then admits a unique Nash equilibrium (Theorem~\ref{thm:nash}),
+\begin{equation}\label{eq:intro-nash}
+  \mu_i=\xbar\,m_N+(x_i-\xbar)\,m_0,\qquad \xbar=\frac1N\sum_{j=1}^Nx_j .
+\end{equation}
+Each trader executes the average inventory $\xbar$ along the \emph{crowd schedule} $m_N$ and her deviation
+$x_i-\xbar$ along the \emph{residual schedule} $m_0$, which depends only on $G$ and $T$. The form
+of~\eqref{eq:intro-nash}, one function of time multiplying the mean inventory and another multiplying the deviation
+from it, follows from the linearity of the first-order conditions and is shared with the exponential-kernel
+equilibria of \citet{CN1}. What is new is that for singular kernels both schedules exist without any
+regularization, as nonnegative measures of finite energy, and that they belong to the
+family~\eqref{eq:intro-family}, whose structure determines the costs described below. To
+implement~\eqref{eq:intro-nash}, a trader needs to know only her own position, the aggregate inventory, and $N$;
+how the remaining inventory is split among competitors is irrelevant. When intermediate purchases are prohibited,
+as is typical for a prime broker liquidating seized collateral, existence and uniqueness still hold
+(Proposition~\ref{prop:sellonly}), and the equilibrium coincides with~\eqref{eq:intro-nash} whenever positions are
+equal.
+
+\subsection{The cost of the race}
+
+Varying $\theta$ over $[0,\infty)$ yields two identities for the family $(m_\theta)$: time reversal maps
+$m_\theta$ to $m_{1/\theta}$, and a bilinear Gram formula expresses the mutual impact cost between $m_\theta$ and
+$m_\varphi$ as a rational function of $c_\theta$ and $c_\varphi$ (Propositions~\ref{prop:duality}
+and~\ref{prop:gram}). Combined with the nonnegativity of $m_\theta$, these identities determine all equilibrium
+costs. With $X=\sum_ix_i$ and $\kappa_\theta=c_\theta/(1+\theta)$, trader $i$'s equilibrium shortfall is
+\begin{equation}\label{eq:intro-twoprice}
+  J_i=X\bigl[\kappa_N\,\xbar+c_0\,(x_i-\xbar)\bigr],\qquad \kappa_1<\kappa_N<c_0\le2\kappa_1
+\end{equation}
+(Theorem~\ref{thm:twoprice}): the average position $\xbar$ is executed at the crowd rate $\kappa_NX$, whereas the
+deviation $x_i-\xbar$ is executed later at the higher rate $c_0X$. The aggregate cost $\kappa_NX^2$ depends only
+on total inventory $X$. For $X\ne0$, its ratio to the cooperative minimum $\kappa_1X^2$, the price of anarchy, is
+strictly increasing in $N$ and bounded above by $2N/(N+1)$. Thus, for every kernel in our class, uncoordinated
+execution costs less than twice a coordinated liquidation, and approaches $2N/(N+1)$ when permanent impact accounts
+for most of the cooperative cost (Proposition~\ref{prop:permanent}). Because $\kappa_N<c_0$,
+\eqref{eq:intro-twoprice} also implies that when $X\ne0$, a participant with zero initial inventory earns a strict
+profit by selling early with the crowd and buying back later (Corollary~\ref{cor:predation}). For a power kernel
+$G(t)=t^{-\gamma}$, $m_\theta$ has the explicit Beta density proportional to $t^{p-1}(T-t)^{\gamma-p}$
+(Theorem~\ref{thm:power}), where $p\in(\gamma,1]$ solves $\theta\sin\pi(p-\gamma)=\sin\pi p$. At the empirical
+exponent $\gamma=0.42$ of \citet{BGPW}, six-trader competition raises total execution cost by sixteen percent
+relative to coordination.
+
+If we assume in addition that impact decays at a decreasing proportional rate, as holds for all power laws and
+completely monotone kernels, then the expected price path during a crowded sale is the equilibrium measure of a
+dual problem whose kernel is the cumulative volume required to maintain a unit price displacement
+(Theorem~\ref{thm:dual}). Under this condition, the expected price declines monotonically and a larger crowd
+trades earlier (Theorem~\ref{thm:rush}); without it, both properties can fail within Assumption~\ref{ass:G}
+(Proposition~\ref{prop:outside}).
+
+\subsection{Why a standstill fails}
+
+Since $m_1\ne m_N$ for $N\ge2$, proportional execution along the cooperative schedule $m_1$ is never a Nash
+equilibrium; in fact, a participant with a sufficiently small stake prefers the unconstrained equilibrium even to
+full cooperation by all $N$ traders (Proposition~\ref{prop:whosigns}). To analyze partial adherence, we solve the
+subgame in which $N-K$ traders commit to $m_1$ while the remaining $K$ optimize against them and one another
+(Theorem~\ref{thm:commit}). Every cost in this subgame depends on $G$ only through $\kappa_1$ and the $K$-player
+excess cost $\kappa_K-\kappa_1$, whose growth with $K$ we bound via a Cauchy--Schwarz inequality on $(m_\theta)$
+(Proposition~\ref{prop:growth}). For equal unit positions and every kernel in our class
+(Theorem~\ref{thm:unravel}), a single defector from full cooperation reduces her cost by an amount of order $N^2$
+when purchases are allowed, and by an amount of order $N$ even when restricted to pure selling
+(Proposition~\ref{prop:sellstandstill}). Defectors pay less than under full cooperation if and only if $K<\sqrt N$,
+yet whenever $K\ge2$, each committed trader would lower her cost by defecting as well. Committed traders always
+pay more than under full cooperation, and pay more than in the unconstrained game once the share of uncommitted
+traders exceeds a threshold of at most about one-third (with six traders and the measured exponents, after one
+or two defections; Table~\ref{tab:standstill}). Consequently, in a two-stage participation game where traders simultaneously choose whether to commit to
+$m_1$ before trading, neither full cooperation nor any partial coalition with $2\le K\le N-1$ is stable; for power
+kernels, where a lone defector's best response is explicit, non-participation by all traders is the unique
+subgame-perfect outcome (Corollary~\ref{cor:participation}).
+
+\subsection{The singular game as a limit}
+
+Parametric kernel estimates typically introduce a finite cutoff near lag zero, and trading in practice also incurs
+temporary impact costs on execution rates. If $G$ is replaced by the bounded kernel $G(t+\delta)$ and a quadratic
+rate penalty $\tfrac\varepsilon2\int u_i^2$ is added, the unique equilibrium schedules and costs of the
+regularized game converge to those of our singular game along any joint limit $(\varepsilon,\delta)\to(0,0)$, and
+the integrated rate penalty tends to zero (Theorem~\ref{thm:regular}). Under an exponential kernel, by contrast,
+the integrated rate penalty converges to a positive limit \citep{CN1}, which is why the exponential-kernel model
+requires an explicit penalty on block trades whereas the singular model does not.
+
+\subsection{Relation to the literature}
+
+Discrete-time market impact games were initiated by \citet{SZ} and further developed by \citet{SSZ}, \citet{LS}
+and \citet{NP}. In continuous time, \citet{CN1} derive closed-form equilibria for exponential kernels regularized
+by rate or block penalties and analyze the price of anarchy and predatory trading, while \citet{CN2} establish
+de-randomization and uniqueness for general kernels. With a quadratic penalty on trading rates, the first-order
+conditions become Fredholm equations of the second kind, which admit unique equilibria in finite-player games
+\citep{Strehle} as well as in the Volterra games with signals and mean-field interaction solved by \citet{NV} and
+\citet{AJNV}; Theorem~\ref{thm:regular} connects those regularized models to the singular limit as the rate
+penalty vanishes. Related mean-field and self-exciting formulations of crowded liquidation are studied by
+\citet{CL}, \citet{FHX}, and \citet{CJ}. Closed-loop competition is studied by \citet{MMN}: in a game with a
+common trading signal, they prove that a closed-loop Nash equilibrium exists when the price impact parameter is
+small enough and that it lies closer to the central-planner solution than the open-loop equilibrium, by a modest
+amount for plausible parameter values.
+
+In the single-agent setting, transient linear impact leads to a Fredholm equation of the first kind
+\citep{GSS,ASS}, including in the presence of signals \citep{AJN}, while optimal execution in a general
+one-sided limit order book is analyzed by \citet{PSS}. Absence of price manipulation corresponds to positive
+definiteness of the kernel \citep{Gatheral,ASS}, and a drift in the unaffected price alters the optimal
+schedule \citep{LorenzSchied}; throughout this paper we maintain a martingale unaffected price. Strategic
+predation during distressed liquidations goes back to \citet{BP}, \citet{CLV} and \citet{SS}, and the
+price-of-anarchy terminology follows \citet{KP}.
+
+Mathematically, our proofs build on Frostman's variational method for equilibrium measures \citep{Landkof},
+variational inequalities on convex sets going back to \citeauthor{HS} (\citeyear{HS}; see \citealp{KS}),
+Carleman-type singular integral equations \citep{SKM}, and hitting distributions of stable processes
+\citep{PS,Rogozin}. On the analytical side, we prove existence for the non-symmetric
+equation~\eqref{eq:intro-family} without an energy-minimization principle or a continuity bound on the directed
+bilinear form, derive the time-reversal and Gram identities together with the schedule--price duality, and apply
+them to the sell-only, partially committed, and regularized games.
+
+Section~\ref{sec:model} sets up the game and establishes existence and uniqueness of the Nash equilibrium.
+Section~\ref{sec:structure} develops the family $(m_\theta)$ and the equilibrium cost formulas, and
+Section~\ref{sec:power} treats the power kernel in closed form. Section~\ref{sec:rush} studies monotonicity of the
+expected price path, Section~\ref{sec:coordination} examines standstill agreements and the Archegos episode, and
+Section~\ref{sec:robust} proves convergence of the regularized games. Technical proofs are deferred to
+Appendices~\ref{app:A}--\ref{app:C}. Throughout, traders are risk neutral, aggregate inventory is common knowledge
+(except in the static Bayesian extension of Remark~\ref{rem:private}), and price impact is linear in order flow.
+Quantitative examples that use grid discretizations are noted explicitly in the text, and numerical methods are
+documented in Appendix~\ref{sec:numerics}.
+
+\section{The game}\label{sec:model}
+
+\subsection{Kernel, strategies and costs}
+
+Fix a horizon $T>0$ and write $I=[0,T]$.
+
+\begin{assumption}\label{ass:G}
+The decay kernel $G:(0,\infty)\to[0,\infty)$ is convex and nonincreasing, $\int_0^1G(t)\,\dd t<\infty$, and
+$G(0+)=\infty$.
+\end{assumption}
+
+Assumption~\ref{ass:G} coincides with \citet[Assumption~6.1]{CN2}. Examples include the power kernels
+$t^{-\gamma}$ with $0<\gamma<1$ and their positive combinations, tempered power laws $t^{-\gamma}e^{-\rho t}$,
+logarithmically singular kernels such as $\log(1+1/t)$, and any such kernel plus a positive constant representing
+permanent price impact.
+
+For finite signed Borel measures $\mu,\nu$ on $I$ we write
+\[
+  \cE(\mu,\nu)=\iint G(|t-s|)\,\mu(\dd s)\,\nu(\dd t),\qquad
+  \cA(\mu,\nu)=\iint_{\{s<t\}}G(t-s)\,\mu(\dd s)\,\nu(\dd t),
+\]
+whenever $\cE(|\mu|,|\nu|)<\infty$, where $|\mu|$ denotes total variation, and set $\cE(\mu)=\cE(\mu,\mu)$. Here
+$\cE(\mu,\nu)$ is the symmetric mutual energy of $\mu$ and $\nu$, whereas the non-symmetric form $\cA(\mu,\nu)$ is
+the impact cost imposed on $\nu$ by earlier trading along $\mu$.
+
+\begin{definition}\label{def:M}
+$\cM$ is the set of finite signed Borel measures $\mu$ on $I$ with $\cE(|\mu|)<\infty$. A \emph{strategy} for a
+trader with inventory $x\in\R$ is an element of $\cM$ with $\mu(I)=x$.
+\end{definition}
+
+Here $\mu([0,t])$ denotes the cumulative quantity sold on $[0,t]$, where negative increments correspond to
+purchases, so a strategy need not have constant sign. Since $G(0+)=\infty$, measures in $\cM$ are atomless, and
+block trades are therefore excluded. For $\mu\in\cM$ let
+\[
+  (\Lp\mu)(t)=\int_{[0,t)}G(t-s)\,\mu(\dd s),\qquad (\Lf\mu)(t)=\int_{(t,T]}G(s-t)\,\mu(\dd s)
+\]
+be the potentials of the flow before and after $t$, so that $\cA(\mu,\nu)=\int(\Lp\mu)\,\dd\nu=\int(\Lf\nu)\,\dd\mu$.
+The following facts are proved in Appendix~\ref{app:A}.
+
+\begin{lemma}\label{lem:forms}
+$\cE$ is an inner product on $\cM$; in particular $\cE(\mu)>0$ for $\mu\ne0$. For $\mu,\nu\in\cM$ the integral
+defining $\cA(\mu,\nu)$ converges absolutely, $|\cA(\mu,\nu)|\le\cE(|\mu|,|\nu|)$, and
+\begin{equation}\label{eq:AE}
+  \cA(\mu,\nu)+\cA(\nu,\mu)=\cE(\mu,\nu),\qquad \cA(\mu,\mu)=\tfrac12\cE(\mu).
+\end{equation}
+\end{lemma}
+
+There are $N\ge1$ traders with inventories $x_1,\dots,x_N\in\R$ and strategies $\mu_1,\dots,\mu_N$. Let
+$M=\sum_j\mu_j$ be the aggregate flow and $X=\sum_jx_j=M(I)$ the aggregate inventory. On a filtered probability
+space that satisfies the usual conditions, the unaffected price $P^0$ is a square-integrable martingale with
+right-continuous paths that have left limits, and the price at which trades occur at time $t$ is
+\[
+  P_t=P^0_t-(\Lp M)(t),
+\]
+which is defined outside a set of measure zero for every strategy in $\cM$. Executing $\mu_i$ yields proceeds
+$\int P_t\,\mu_i(\dd t)$. Since $P^0$ has right-continuous paths with left limits on the compact interval $I$,
+each path is bounded and $\int P^0_t\,\mu_i(\dd t)$ is defined pathwise; because $E|P^0_t|\le E|P^0_T|<\infty$
+and $\mu_i$ is deterministic, its expectation is $x_i\,E[P^0_0]$ by Fubini's theorem. Trader $i$'s expected
+shortfall relative to the initial value $x_iP^0_0$ of her inventory is therefore
+\begin{equation}\label{eq:cost}
+  J_i(\mu_i;\mu_{-i})=\int(\Lp M)\,\dd\mu_i=\cA(M,\mu_i)
+  =\tfrac12\cE(\mu_i)+\sum_{j\ne i}\cA(\mu_j,\mu_i),
+\end{equation}
+by~\eqref{eq:AE}. This agrees with the cost functional of \citet[Proposition~6.6]{CN2} for deterministic
+strategies, and atomlessness makes any tie-breaking convention for simultaneous trades unnecessary. A \emph{Nash
+equilibrium} is a profile of strategies for $(x_1,\dots,x_N)$ in which no trader $i$ can strictly reduce $J_i$
+among admissible strategies of mass $x_i$.
+
+\subsection{First-order conditions}\label{sec:foc}
+
+Suppose trader $i$ perturbs $\mu_i$ to $\mu_i+h$, where $h\in\cM$ satisfies $h(I)=0$. By~\eqref{eq:cost}
+and~\eqref{eq:AE},
+\begin{equation}\label{eq:variation}
+  J_i(\mu_i+h)-J_i(\mu_i)=\cE(\mu_i,h)+\sum_{j\ne i}\cA(\mu_j,h)+\tfrac12\cE(h)
+  =\cA(M,h)+\cA(h,\mu_i)+\tfrac12\cE(h).
+\end{equation}
+Because the quadratic term $\tfrac12\cE(h)$ is strictly positive for $h\ne0$ by Lemma~\ref{lem:forms}, $\mu_i$ is
+a best response if and only if the linear term vanishes for every zero-mass $h\in\cM$. In pointwise form, this
+requires
+\begin{equation}\label{eq:foc}
+  (\Lp M)(t)+(\Lf\mu_i)(t)=\eta_i
+\end{equation}
+for some constant $\eta_i$ and all $t$ outside a set that no measure in $\cM$ charges, although the proofs below
+work directly with the weak formulation tested against measures in $\cM$. In~\eqref{eq:foc}, $(\Lp M)(t)$ is the
+price displacement left at time $t$ by past trades of all participants (including trader $i$), while
+$(\Lf\mu_i)(t)$ is the marginal displacement that trading at $t$ adds to trader $i$'s own subsequent trades;
+optimality equates their sum across time.
+
+Competitors' strategies enter~\eqref{eq:foc} only through the common term $\Lp M$. Set $\bar\mu=M/N$. Taking the
+average of~\eqref{eq:foc} over $i$ and subtracting it from~\eqref{eq:foc} decouples the system into
+\begin{equation}\label{eq:twoeqs}
+  N\,\Lp\bar\mu+\Lf\bar\mu=\bar\eta,\qquad\qquad \Lf(\mu_i-\bar\mu)=\eta_i-\bar\eta .
+\end{equation}
+Thus $\bar\mu$ satisfies an integral equation with weight $N$ on past flow and weight $1$ on future flow, whereas
+each deviation $\mu_i-\bar\mu$ satisfies a purely forward equation independent of $N$ and of the remaining
+traders; both are instances of $\theta\Lp m+\Lf m=\text{const}$, at $\theta=N$ and $\theta=0$.
+
+\subsection{Equilibrium measures and the Nash equilibrium}
+
+We say that a property holds \emph{quasi-everywhere} (q.e.) on $I$ if the set where it fails has measure zero
+for every nonnegative measure in $\cM$.
+
+\begin{theorem}\label{thm:family}
+Let $G$ satisfy Assumption~\ref{ass:G} and let $\theta\ge0$. There is a unique $m_\theta\in\cM$ with
+$m_\theta(I)=1$ for which there is a constant $c_\theta$ with
+\begin{equation}\label{eq:mtheta}
+  \theta\,\cA(m_\theta,\nu)+\cA(\nu,m_\theta)=c_\theta\,\nu(I)\qquad\text{for all }\nu\in\cM .
+\end{equation}
+The measure $m_\theta$ is nonnegative, its support is $I$, $c_\theta=\tfrac{1+\theta}2\,\cE(m_\theta)>0$, and
+\begin{equation}\label{eq:mthetaqe}
+  \theta\,(\Lp m_\theta)(t)+(\Lf m_\theta)(t)=c_\theta\qquad\text{for quasi-every }t\in I .
+\end{equation}
+\end{theorem}
+
+Equation~\eqref{eq:mtheta} is the weak formulation of~\eqref{eq:mthetaqe} and is the version used in our proofs.
+When $\theta=0$, the future potential $\Lf m_0$ equals $c_0$ quasi-everywhere on $[0,T)$ and drops to zero at
+$t=T$, where no trading time remains; since no strategy in $\cM$ charges the singleton $\{T\}$, the value at the
+endpoint is immaterial.
+
+For $\theta=1$, \eqref{eq:mthetaqe} states that $m_1$ has constant potential on $I$ under the symmetric kernel
+$G(|t-s|)$, so $m_1$ is the classical equilibrium measure of $I$; it uniquely minimizes $\cE$ over probability
+measures on $I$, and its existence is given by Frostman's theorem \citep[Chapter~II]{Landkof}. For $\theta\ne1$,
+the bilinear form in~\eqref{eq:mtheta} is non-symmetric and does not come from energy minimization. In
+Appendix~\ref{app:A} we instead solve finite-dimensional variational inequalities over probability measures, pass
+to a weak limit, and use the convexity of $G$ in place of the classical maximum principle: on any open interval
+carrying no mass of the limit measure, the left-hand side of~\eqref{eq:mthetaqe} is convex in $t$ and bounded
+above by $c_\theta$ at both endpoints. This proof requires no bound of $\cA$ in terms of $\cE$; for
+logarithmically singular kernels the usual route to such a bound, a sector condition on the Laplace transform of
+the kernel, is not available (Remark~\ref{rem:logsector}).
+
+\begin{theorem}\label{thm:nash}
+Let $G$ satisfy Assumption~\ref{ass:G}, let $N\ge1$ and $(x_1,\dots,x_N)\in\R^N$, and let
+$\xbar=N^{-1}\sum_ix_i$. The profile
+\begin{equation}\label{eq:decomp}
+  \mu_i=\xbar\,m_N+(x_i-\xbar)\,m_0,\qquad i=1,\dots,N,
+\end{equation}
+is a Nash equilibrium, and there is no other. A trader who deviates from it by $h\in\cM$ with $h(I)=0$ raises
+her cost by exactly $\tfrac12\cE(h)$.
+\end{theorem}
+
+\begin{proof}
+The measures~\eqref{eq:decomp} are strategies, and their sum is $M=N\xbar\,m_N$. By~\eqref{eq:variation}, the
+cost of trader $i$ changes under a deviation $h$ by $\cA(M,h)+\cA(h,\mu_i)+\tfrac12\cE(h)$, and
+\[
+  \cA(M,h)+\cA(h,\mu_i)=\xbar\bigl[N\cA(m_N,h)+\cA(h,m_N)\bigr]+(x_i-\xbar)\,\cA(h,m_0)=0
+\]
+by~\eqref{eq:mtheta} with $\theta=N$ and $\theta=0$, since $h(I)=0$. As $\cE(h)>0$ for $h\ne0$, each $\mu_i$ is
+the unique best response to the others.
+
+Let $(\mu_i')$ be another equilibrium with the same inventories and aggregate flow $M'$. Optimality against the
+deviations $\epsilon h$, $\epsilon\in\R$, forces the linear term in~\eqref{eq:variation} to vanish for both
+profiles. Taking $h=h_i=\mu_i-\mu_i'$, subtracting the two identities and summing over $i$, we find, with
+$D=\sum_ih_i=M-M'$,
+\[
+  0=\cA(D,D)+\sum_i\cA(h_i,h_i)=\tfrac12\cE(D)+\tfrac12\sum_i\cE(h_i),
+\]
+and hence $h_i=0$ for all $i$.
+\end{proof}
+
+We call $m_N$ the \emph{crowd schedule}, $m_0$ the \emph{residual schedule}, and $m_1$, the optimal schedule of
+a single trader or a coordinating planner, the \emph{solo schedule}. A trader holding $\xbar$ executes along
+$m_N$, whereas any deviation $x_i-\xbar$ is executed along $m_0$. Since every $m_\theta$ has support $I$, net
+order flow $Xm_N$ is active throughout the window whenever $X\ne0$. Gross volume $V=\sum_i|\mu_i|$ can behave
+quite differently when initial positions have opposite signs: from $\mu_i=x_i\,m_0+\xbar\,(m_N-m_0)$ and
+$S=\sum_i|x_i|$, the triangle inequality gives
+\begin{equation}\label{eq:gross}
+  \bigl|V-S\,m_0\bigr|(I)\ \le\ |X|\,\bigl|m_N-m_0\bigr|(I)\ \le\ 2\,|X| ,
+\end{equation}
+so when individual positions nearly offset one another, gross trading volume is concentrated near $m_0$, and
+coincides with $Sm_0$ when $X=0$.
+
+The signed measures in~\eqref{eq:decomp} need not be nonnegative. When aggregate inventory is positive, a
+participant with zero initial inventory sells early and buys back later (Corollary~\ref{cor:predation}); under a
+power kernel the same is true whenever $x_i<\xbar$, because the density of $m_0$ diverges faster at $T$ than that
+of $m_N$ (Theorem~\ref{thm:power}) and~\eqref{eq:decomp} therefore becomes negative near $T$. In practice, a
+broker liquidating client collateral is ordinarily prohibited from overselling and buying back. Under a
+no-purchase constraint, the two-measure decomposition~\eqref{eq:decomp} breaks down in general, but existence and
+uniqueness of the Nash equilibrium continue to hold.
+
+\begin{proposition}[Sellers who may not buy]\label{prop:sellonly}
+Let $G$ satisfy Assumption~\ref{ass:G} and let $x_i\ge0$ for all $i$. The game in which every strategy must be
+a nonnegative measure has exactly one Nash equilibrium. A profile of nonnegative strategies is this
+equilibrium if and only if there are constants $\eta_i$ such that, for every $i$,
+\begin{equation}\label{eq:sellkt}
+  (\Lp M)(t)+(\Lf\mu_i)(t)\ge\eta_i\quad\text{for quasi-every }t\in I,\ \text{with equality for $\mu_i$-almost
+  every }t .
+\end{equation}
+It is the profile~\eqref{eq:decomp} whenever the measures~\eqref{eq:decomp} are nonnegative, in particular for
+equal inventories.
+\end{proposition}
+
+The proof in Appendix~\ref{app:A} establishes existence by the finite-dimensional variational-inequality argument
+of Theorem~\ref{thm:family} and uniqueness from positivity of the energy as in Theorem~\ref{thm:nash}, under
+Assumption~\ref{ass:G} alone. Condition~\eqref{eq:sellkt} states that each seller's marginal impact cost equals
+$\eta_i$ while she is trading and is at least $\eta_i$ elsewhere. Under a power kernel, the nonnegativity
+constraint binds whenever inventories are unequal. In a computed example with $\gamma=0.42$ and three sellers
+holding $1.5$, $1$ and $0.5$ units, the smallest seller finishes by about $0.6\,T$ and the middle seller by
+$0.98\,T$; relative to the unconstrained equilibrium~\eqref{eq:decomp}, the smallest pays $3\%$ more while the
+middle and largest pay $3\%$ and $2\%$ less.
+
+\begin{remark}[What a trader needs to know]\label{rem:info}
+Trader $i$'s equilibrium schedule~\eqref{eq:decomp} depends only on $x_i$, the aggregate inventory $X$, and $N$.
+Because rival strategies enter the proof of Theorem~\ref{thm:nash} solely through $M=Xm_N$, the
+profile~\eqref{eq:decomp} remains an ex post equilibrium when each participant knows $x_i$, $X$, and $N$ without
+knowing how $X-x_i$ is divided among competitors; disclosing individual positions creates no incentive to deviate
+under any prior beliefs, so no common prior is required.
+\end{remark}
+
+\begin{remark}[Private inventories]\label{rem:private}
+When $X$ itself is uncertain, the family $(m_\theta)$ still yields a Bayesian Nash equilibrium among traders who
+commit to deterministic schedules before trading begins. Suppose initial inventories have means $\hat x_i$ and
+finite variances, not all zero, such that $E[x_j-\hat x_j\,|\,x_i]=\beta\,(x_i-\hat x_i)$ for all $i\ne j$ (as
+holds for jointly Gaussian inventories with equal variances and equal correlations). For
+$\theta=1+(N-1)\beta=\operatorname{Var}(X)/\sum_i\operatorname{Var}(x_i)\in[0,N]$, consider
+\[
+  \mu_i=\bar{\hat x}\,m_N+(\hat x_i-\bar{\hat x})\,m_0+(x_i-\hat x_i)\,m_\theta ,
+\]
+where $\bar{\hat x}$ is the mean of the $\hat x_j$. Conditional on $x_i$, expected aggregate flow is
+$N\bar{\hat x}\,m_N+\theta\,(x_i-\hat x_i)\,m_\theta$, so the conditional expectation of the linear term
+in~\eqref{eq:variation} vanishes for every zero-mass deviation $h$ by~\eqref{eq:mtheta} at $N$, $0$, and $\theta$.
+Thus the prior mean aggregate position is executed along $m_N$, known cross-sectional differences along $m_0$, and
+the private innovation $x_i-\hat x_i$ along $m_\theta$ (which reduces to $m_1$ under independence). Dynamic
+incomplete-information games in which traders learn about $X$ from realized prices are not considered here.
+\end{remark}
+
+\begin{remark}[Randomization]\label{rem:random}
+Under Assumption~\ref{ass:G}, \citet[Theorem~6.8]{CN2} prove that every Nash equilibrium in adapted randomized
+strategies is deterministic, so~\eqref{eq:decomp} is also the unique equilibrium in that larger class. One can
+likewise verify directly that~\eqref{eq:decomp} remains a best response against deterministic competitors when
+trader $i$ uses an atomless random measure $\mu_i$ with $\mu_i(I)=x_i$, adapted cumulative process
+$t\mapsto\mu_i([0,t])$, and $E[\cE(|\mu_i|)]<\infty$. Because $t\mapsto\mu_i([0,t])$ is continuous, it is
+predictable and $\mu_i$ does not charge the countably many jump times of $P^0$; integration by parts therefore
+gives $\int P^0_t\,\mu_i(\dd t)=x_iP^0_T-\int_0^T\mu_i([0,t])\,\dd P^0_t$. From $\cE(\nu)\ge c_1\,\nu(I)^2$ for
+all $\nu\in\cM$ (since $\cE(\nu-\nu(I)\,m_1)\ge0$) it follows that $|\mu_i|(I)$ is square integrable, and since
+$P^0$ is square integrable as well, the Burkholder--Davis--Gundy and Cauchy--Schwarz inequalities imply that the
+stochastic integral is a martingale. Hence trader $i$'s expected shortfall equals $E[\cA(M,\mu_i)]$,
+and~\eqref{eq:variation} holds pathwise. In this sense our strategies are open-loop: they may adapt to $P^0$
+without conditioning on competitors' realized trades.
+\end{remark}
+
+\begin{remark}[Why the singularity matters]\label{rem:why}
+Under time reversal from $T$, the residual equation $\Lf m_0=c_0$ becomes the Volterra equation $G*\rho=1$ for the
+resolvent $\rho$ of the first kind of $G$. When $G$ is completely monotone and finite at the origin, $\rho$ has an
+atom of mass $1/G(0+)$ at zero \citep[Theorem~4.1]{Hanyga}, which represents a terminal block trade; in the
+exponential-kernel model of \citet{CN1}, an explicit penalty on block trades is required to price both this
+terminal atom and an initial block trade. When $G(0+)=\infty$, the atom vanishes and, for completely monotone $G$,
+the same theorem yields a completely monotone resolvent density: the terminal block trade is replaced by an
+integrable singularity of the trading rate as $t\uparrow T$.
+\end{remark}
+
+\begin{remark}[Inventory risk]\label{rem:risk}
+In our baseline model traders are risk neutral. If one adds the mean--variance inventory penalty
+$\tfrac\zeta2\int_0^T\mu_i((t,T])^2\,\dd t$, the marginal cost in~\eqref{eq:foc} acquires the term
+$\zeta\int\min(s,t)\,\mu_i(\dd s)$ and~\eqref{eq:variation} gains the nonnegative quadratic term
+$\tfrac\zeta2\int_0^Th((t,T])^2\,\dd t=\tfrac\zeta4\iint(T-|t-s|)\,h(\dd s)\,h(\dd t)$ for zero-mass deviations
+$h$. Since the first-order conditions remain linear, the average and deviation equations still decouple, and the
+existence proof of Theorem~\ref{thm:family} applies because the added potential is continuous,
+nondecreasing, affine on open intervals outside the support, and constant to the right of the support. For
+$\zeta>0$, however, the time-reversal symmetry on which Section~\ref{sec:structure} rests is lost; we therefore
+take $\zeta=0$ in what follows.
+\end{remark}
+
+As in \citet{CN1,CN2}, we work with open-loop equilibria in deterministic schedules. On the equilibrium path,
+these schedules are time consistent: at any $t_0\in(0,T)$, the restrictions of $(\mu_i)$ to $[t_0,T]$ form a Nash
+equilibrium of the continuation game with remaining inventories $x_i-\mu_i([0,t_0))$ and inherited price
+displacement $\int_{[0,t_0)}G(t-s)\,M(\dd s)$, because any zero-mass perturbation $h$ supported on $[t_0,T]$ still
+changes $J_i$ by $\cA(M,h)+\cA(h,\mu_i)+\tfrac12\cE(h)$. This is a property of the equilibrium path, not subgame
+perfection: closed-loop strategies that react to observed deviations in prices or order flow define a distinct
+game that we do not analyze here. When
+competitors follow deterministic schedules, observing $P_t$ reveals only the martingale $P^0_t$ and cannot lower
+expected cost (Remark~\ref{rem:random}); pre-committed schedules are thus natural when parent orders are executed
+by automated algorithms, whereas in multi-day distressed liquidations such as Section~\ref{sec:archegos}, where
+trading desks can revise execution mid-course, they represent a benchmark.
+
+\section{The family of equilibrium measures and the cost of trading}\label{sec:structure}
+
+Although Theorem~\ref{thm:nash} uses $m_\theta$ only at $\theta=0$ and $\theta=N$, letting the weight $\theta$ on
+past order flow vary continuously clarifies the algebraic structure of equilibrium costs. Throughout this section
+$G$ satisfies Assumption~\ref{ass:G}, and $\kappa_\theta=c_\theta/(1+\theta)=\tfrac12\cE(m_\theta)$.
+
+\subsection{Time reversal, mutual costs and limits}
+
+For a measure $\mu$ on $I$ let $\mu^{\leftarrow}$ denote its image under the reflection $t\mapsto T-t$.
+Since reflection exchanges past and future, $\cA(\mu^{\leftarrow},\nu^{\leftarrow})=\cA(\nu,\mu)$.
+
+\begin{proposition}[Time reversal]\label{prop:duality}
+For every $\theta>0$,
+\[
+  m_{1/\theta}=m_\theta^{\leftarrow},\qquad c_{1/\theta}=\frac{c_\theta}{\theta},\qquad \kappa_{1/\theta}=\kappa_\theta .
+\]
+In particular $m_1$ is symmetric about $T/2$.
+\end{proposition}
+
+\begin{proof}
+Apply~\eqref{eq:mtheta} to $\nu^{\leftarrow}$ and reflect to obtain
+$\theta\cA(\nu,m_\theta^{\leftarrow})+\cA(m_\theta^{\leftarrow},\nu)=c_\theta\nu(I)$. Dividing by $\theta$ shows
+that $m_\theta^{\leftarrow}$ satisfies the equation characterizing $m_{1/\theta}$ with constant
+$c_\theta/\theta$, and uniqueness in Theorem~\ref{thm:family} gives the claim.
+\end{proof}
+
+We set $m_\infty=m_0^{\leftarrow}$. By the same reflection argument, $m_\infty$ is the unique probability measure
+in $\cM$ satisfying $\cA(m_\infty,\nu)=c_0\,\nu(I)$ for all $\nu\in\cM$; equivalently, $\Lp m_\infty=c_0$
+quasi-everywhere, so executing order flow along $m_\infty$ keeps the price displacement constant over time.
+
+For $\theta,\varphi\in[0,\infty)$ let
+\[
+  g(\theta,\varphi)=\cA(m_\theta,m_\varphi)=\int(\Lp m_\theta)\,\dd m_\varphi .
+\]
+This is the average displacement at which a unit of inventory is executed on the schedule $m_\varphi$ when
+the price is moved by a unit of aggregate flow on the schedule $m_\theta$.
+
+\begin{proposition}[Mutual costs]\label{prop:gram}
+For $\theta,\varphi\ge0$ with $\theta\varphi\ne1$,
+\begin{equation}\label{eq:gram}
+  g(\theta,\varphi)=\frac{\varphi\,c_\theta-c_\varphi}{\theta\varphi-1},\qquad
+  \cE(m_\theta,m_\varphi)=\frac{(\varphi-1)\,c_\theta+(\theta-1)\,c_\varphi}{\theta\varphi-1}.
+\end{equation}
+Moreover $g(\theta,\theta)=\kappa_\theta$ for all $\theta\ge0$, $\cA(m_\infty,m_\varphi)=c_0$ for all
+$\varphi\ge0$, and
+\begin{equation}\label{eq:energyid}
+  \cE(m_\theta-m_\varphi)=\frac{2\,(\theta-\varphi)\,(\kappa_\theta-\kappa_\varphi)}{\theta\varphi-1}\qquad(\theta\varphi\ne1).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Testing the equation of $m_\theta$ with $\nu=m_\varphi$, and the equation of $m_\varphi$ with $\nu=m_\theta$,
+\[
+  \theta\,g(\theta,\varphi)+g(\varphi,\theta)=c_\theta,\qquad g(\theta,\varphi)+\varphi\,g(\varphi,\theta)=c_\varphi .
+\]
+For $\theta\varphi\ne1$ this linear system has the unique solution~\eqref{eq:gram}, and the second formula is
+$g(\theta,\varphi)+g(\varphi,\theta)$. For $\varphi=\theta$ the first equation reads
+$(1+\theta)g(\theta,\theta)=c_\theta$. The statement about $m_\infty$ is its defining property.
+For~\eqref{eq:energyid}, write $\cE(m_\theta-m_\varphi)=2\kappa_\theta+2\kappa_\varphi-2\cE(m_\theta,m_\varphi)$,
+insert $c_\theta=(1+\theta)\kappa_\theta$ in the second formula of~\eqref{eq:gram}, and use
+$(\theta\varphi-1)-(\varphi-1)(1+\theta)=\theta-\varphi$ and $(\theta\varphi-1)-(\theta-1)(1+\varphi)=\varphi-\theta$.
+\end{proof}
+
+Since $\cE(m_\theta-m_\varphi)\ge0$, \eqref{eq:energyid} shows that $\kappa_\theta$ is nondecreasing on
+$[1,\infty)$ and nonincreasing on $[0,1]$. In addition, dividing~\eqref{eq:energyid} by $(\theta-\varphi)^2$ and
+letting $\varphi\to\theta$ gives $\kappa_\theta'=\tfrac12(\theta^2-1)\,\cE(\partial_\theta m_\theta)$ wherever
+$\theta\mapsto m_\theta$ is differentiable in energy.
+
+On the hyperbola $\theta\varphi=1$, the two equations in the proof of Proposition~\ref{prop:gram} coincide by
+Proposition~\ref{prop:duality}, and $g(\theta,1/\theta)$ is obtained by continuity.
+By~\eqref{eq:gram}, every equilibrium cost in this paper is determined by the scalar function
+$\theta\mapsto c_\theta$.
+
+\begin{proposition}[Continuity and limits]\label{prop:limits}
+The map $\theta\mapsto m_\theta$ is injective and weakly continuous on $[0,\infty)$, and $\theta\mapsto c_\theta$
+is continuous. As $\theta\to\infty$,
+\[
+  m_\theta\to m_\infty\ \text{weakly},\qquad \frac{c_\theta}{\theta}\to c_0,\qquad \kappa_\theta\to c_0 .
+\]
+\end{proposition}
+
+As the number of traders grows, the crowd schedule thus converges weakly to the time reversal of the residual
+schedule. Proposition~\ref{prop:limits} is proved in Appendix~\ref{app:B} from compactness in energy and the
+uniqueness part of Theorem~\ref{thm:family}.
+
+\subsection{The two prices}
+
+\begin{theorem}\label{thm:twoprice}
+In the equilibrium~\eqref{eq:decomp}, the aggregate flow is $M=X\,m_N$ and the cost of trader $i$ is
+\begin{equation}\label{eq:twoprice}
+  J_i=X\bigl[\kappa_N\,\xbar+c_0\,(x_i-\xbar)\bigr].
+\end{equation}
+The constants satisfy, for every $\theta\ge1$,
+\begin{equation}\label{eq:ineq1}
+  \theta\,c_0\le c_\theta\le\theta\,c_1 ,\qquad c_1\le c_\theta ,
+\end{equation}
+and, for every $\theta\in[0,\infty)$ with $\theta\ne1$,
+\begin{equation}\label{eq:ineq2}
+  \kappa_1<\kappa_\theta<c_0\quad(\theta\neq0),\qquad \kappa_1<\kappa_0=c_0\le2\kappa_1 .
+\end{equation}
+Moreover $\theta\mapsto\kappa_\theta$ is strictly increasing on $[1,\infty)$ and strictly decreasing on $[0,1]$.
+\end{theorem}
+
+\begin{proof}
+The deviations $x_i-\xbar$ sum to zero, so $M=N\xbar\,m_N=Xm_N$. By~\eqref{eq:cost} and
+Proposition~\ref{prop:gram},
+\[
+  J_i=\cA(M,\mu_i)=X\bigl[\xbar\,g(N,N)+(x_i-\xbar)\,g(N,0)\bigr],\qquad g(N,N)=\kappa_N,\quad g(N,0)=\frac{-c_0}{-1}=c_0 .
+\]
+The inequalities~\eqref{eq:ineq1} express that mutual costs of nonnegative measures are nonnegative:
+\[
+  g(0,\theta)=c_\theta-\theta c_0\ge0\quad(\theta\ge0),\qquad
+  g(1,\theta)=\frac{\theta c_1-c_\theta}{\theta-1}\ge0,\quad
+  g(\theta,1)=\frac{c_\theta-c_1}{\theta-1}\ge0\quad(\theta>1).
+\]
+Taking $\theta=1$ in the first gives $c_0\le c_1=2\kappa_1$.
+
+For~\eqref{eq:ineq2}, recall that $m_1$ minimizes $\cE$ among measures of unit mass in $\cM$, uniquely: if
+$\nu(I)=1$ then $\cE(m_1,\nu-m_1)=0$ by~\eqref{eq:mtheta}, so $\cE(\nu)=\cE(m_1)+\cE(\nu-m_1)$. Since
+$m_\theta\ne m_1$ for $\theta\ne1$, we get $2\kappa_\theta=\cE(m_\theta)>\cE(m_1)=2\kappa_1$. Finally, by
+Proposition~\ref{prop:gram}, $\cE(m_\theta,m_0)=c_\theta-(\theta-1)c_0$, $\cE(m_\theta)=2\kappa_\theta$ and
+$\cE(m_0)=2c_0$. The Cauchy--Schwarz inequality for $\cE$ is strict because $m_\theta\ne m_0$ for $\theta>0$:
+\[
+  \bigl(c_\theta-(\theta-1)c_0\bigr)^2<\frac{4\,c_\theta c_0}{1+\theta}.
+\]
+With $r=c_\theta/c_0$ this is $r^2-\tfrac{2(\theta^2+1)}{\theta+1}\,r+(\theta-1)^2<0$, whose roots are
+$(\theta\pm1)^2/(\theta+1)$. Hence $r<\theta+1$, which is $\kappa_\theta<c_0$.
+
+Monotonicity follows from~\eqref{eq:energyid}. If $\theta\ne\varphi$ then $m_\theta\ne m_\varphi$
+(Proposition~\ref{prop:limits}), so the left side is positive, and $(\theta-\varphi)(\kappa_\theta-\kappa_\varphi)$
+has the sign of $\theta\varphi-1$: positive when both parameters are at least $1$, negative when both are at
+most $1$.
+\end{proof}
+
+Positivity of the energy also bounds the growth rate of $\kappa_\theta-\kappa_1$. Write
+$x_\theta=(\theta-1)/(\theta+1)$, and set $x_\infty=1$, $\kappa_\infty=c_0$.
+
+\begin{proposition}\label{prop:growth}
+For $1<\theta<\varphi\le\infty$,
+\begin{equation}\label{eq:growth}
+  \kappa_\theta-\kappa_1\ \le\ \kappa_\varphi-\kappa_1\ \le\ \Bigl(\frac{x_\varphi}{x_\theta}\Bigr)^{2}\bigl(\kappa_\theta-\kappa_1\bigr).
+\end{equation}
+Equivalently, $\kappa_\theta-\kappa_1$ is nondecreasing and $(\kappa_\theta-\kappa_1)/x_\theta^2$ is nonincreasing on
+$(1,\infty)$.
+\end{proposition}
+
+\begin{proof}
+Let $\Delta_\theta=\kappa_\theta-\kappa_1$, $x=x_\theta$ and $y=x_\varphi$. Since $\cE(m_1,\nu-m_1)=0$ for every $\nu$ of
+unit mass, $\cE(m_\theta-m_1)=2\Delta_\theta$, and the second formula of~\eqref{eq:gram}, in which
+$\theta-1=2x/(1-x)$, $\theta\varphi-1=2(x+y)/((1-x)(1-y))$ and $c_\theta=2\kappa_\theta/(1-x)$, becomes
+\[
+  \cE(m_\theta-m_1,\,m_\varphi-m_1)=\cE(m_\theta,m_\varphi)-2\kappa_1=\frac{2\,(y\,\Delta_\theta+x\,\Delta_\varphi)}{x+y} .
+\]
+By the Cauchy--Schwarz inequality, $(y\Delta_\theta+x\Delta_\varphi)^2\le(x+y)^2\Delta_\theta\Delta_\varphi$. With
+$r=(\Delta_\varphi/\Delta_\theta)^{1/2}$ this reads $y+xr^2\le(x+y)\,r$, that is, $(xr-y)(r-1)\le0$, and since $x<y$ it
+means $1\le r\le y/x$. The case $\varphi=\infty$ follows from Proposition~\ref{prop:limits}.
+\end{proof}
+
+In terms of the price of anarchy $\PoA_N=\kappa_N/\kappa_1$ (Corollary~\ref{cor:poa} below),
+Proposition~\ref{prop:growth} implies that for every kernel in the class and every $N\ge2$,
+\[
+  \Bigl(\frac{N-1}{N+1}\Bigr)^{2}\Bigl(\frac{c_0}{\kappa_1}-1\Bigr)\ \le\ \PoA_N-1\ \le\ 9\,\Bigl(\frac{N-1}{N+1}\Bigr)^{2}\bigl(\PoA_2-1\bigr),
+\]
+which relates the $N$-player excess cost ratio to its two-player and large-crowd counterparts; we use these bounds
+in Section~\ref{sec:coordination}.
+
+In~\eqref{eq:twoprice}, trader $i$'s shortfall decomposes into two effective unit displacements: the average
+inventory $\xbar$ incurs $\kappa_NX$ along $m_N$, while the deviation $x_i-\xbar$ incurs $c_0X$ later along $m_0$
+once aggregate trading has already moved the price. When $X>0$, since $\kappa_N<c_0$, a seller holding
+above-average inventory pays a higher unit rate than $\kappa_NX$ and one holding below-average inventory pays a
+lower rate; for any fixed aggregate position $X$, each participant's total cost is affine in her own inventory
+$x_i$.
+
+\begin{corollary}[The cost of the race]\label{cor:poa}
+The total cost of the traders in equilibrium is $\sum_iJ_i=\kappa_NX^2$. The smallest total cost attainable by
+any profile of strategies is $\kappa_1X^2$, attained when the aggregate flow is $Xm_1$. For $X\ne0$ the price
+of anarchy $\PoA_N=\kappa_N/\kappa_1$ therefore satisfies
+\begin{equation}\label{eq:poa}
+  1<\PoA_N\le\frac{2N}{N+1}\quad(N\ge2),\qquad \lim_{N\to\infty}\PoA_N=\frac{c_0}{\kappa_1}\in(1,2],
+\end{equation}
+$\PoA_N$ is strictly increasing in $N$, and $0<c_0-\kappa_N\le c_0/(N+1)$.
+\end{corollary}
+
+\begin{proof}
+For any profile, $\sum_iJ_i=\cA(M,M)=\tfrac12\cE(M)$, and $M$ has mass $X$; the minimum of $\tfrac12\cE$ over
+such measures is $\kappa_1X^2$. In equilibrium $M=Xm_N$ and $\tfrac12\cE(m_N)=\kappa_N$. The bounds follow
+from~\eqref{eq:ineq1} and~\eqref{eq:ineq2}: $\kappa_N\le Nc_1/(N+1)=2N\kappa_1/(N+1)$ and
+$\kappa_N\ge Nc_0/(N+1)$. Monotonicity in $N$ is the last statement of Theorem~\ref{thm:twoprice}.
+\end{proof}
+
+Corollary~\ref{cor:poa} shows that for every kernel in the class and every number of traders, uncoordinated
+execution costs at most twice the cooperative minimum; aggregate cost increases strictly with $N$ and does not
+depend on how total inventory is divided among the traders. By Proposition~\ref{prop:monotone}, the upper bound
+$2N/(N+1)$ is attained in the limit of power kernels as the decay exponent tends to zero and is therefore sharp
+within the class. The same bound is approached when permanent impact accounts for most of the cooperative cost.
+
+\begin{proposition}[Permanent impact]\label{prop:permanent}
+Let $G=g+\tilde G$, where $g\ge0$ is a constant and $\tilde G$ satisfies Assumption~\ref{ass:G}, and let
+$\tilde\kappa_1$ be the constant $\kappa_1$ of the kernel $\tilde G$. Then the solo schedule $m_1$ is the same for
+$G$ and for $\tilde G$, $\kappa_1=\tfrac12g+\tilde\kappa_1$, and
+\begin{equation}\label{eq:permanent}
+  g\le c_0\le g+2\tilde\kappa_1,\qquad \frac{\theta\,g}{1+\theta}\le\kappa_\theta\le\frac{\theta\,(g+2\tilde\kappa_1)}{1+\theta}
+  \quad(\theta\ge1).
+\end{equation}
+Consequently $\PoA_N\ge\tfrac{2N}{N+1}\,r_g$, where $r_g=g/(g+2\tilde\kappa_1)$ is the share of the permanent
+component in the cooperative cost $\kappa_1X^2$.
+\end{proposition}
+
+\begin{proof}
+For $\mu\in\cM$ the energies for the two kernels differ by $g\,\mu(I)^2$, because $\mu$ has no atoms. Hence the
+minimizer of the energy among measures of unit mass is the same, and $\kappa_1=\tfrac12\cE(m_1)=\tfrac12g+\tilde\kappa_1$.
+Testing~\eqref{eq:mtheta} for $\theta=0$ with the uniform distribution $\nu_n$ on $[0,1/n]$ gives
+$c_0=\cA(\nu_n,m_0)\ge g\,m_0((1/n,T])$, which tends to $g$; and $c_0\le c_1=2\kappa_1$ by~\eqref{eq:ineq2}. The
+bounds on $\kappa_\theta=c_\theta/(1+\theta)$ follow from $\theta c_0\le c_\theta\le\theta c_1$, which is~\eqref{eq:ineq1}.
+\end{proof}
+
+Under purely permanent impact, every atomless aggregate schedule incurs the same cost $\tfrac12gX^2$, so
+coordination yields no savings. When a singular transient component $\tilde G$ is added, however, each seller still
+has an incentive to front-run competitors' permanent impact; in equilibrium, aggregate selling concentrates near
+$t=0$ until the resulting transient impact cost is of the same order as the permanent cost. Consequently, whenever
+$r_g$ is close to one, equilibrium cost approaches $2N/(N+1)$ times the cooperative cost regardless of the detailed
+form of $\tilde G$.
+
+\begin{corollary}[Predation]\label{cor:predation}
+Let $X\ne0$. A trader with no inventory has cost $-X\xbar\,(c_0-\kappa_N)<0$, and more generally trader $i$
+makes a profit if and only if $x_i/\xbar<1-\kappa_N/c_0$. If one trader holds $X$ and the other $N-1$ hold
+nothing, then
+\begin{equation}\label{eq:liq}
+  J_{\mathrm{liq}}=X^2\Bigl[c_0-\frac{c_0-\kappa_N}{N}\Bigr],\qquad
+  J_{\mathrm{pred}}=-X^2\,\frac{c_0-\kappa_N}{N},
+\end{equation}
+so that $J_{\mathrm{liq}}\ge c_0X^2\bigl(1-\tfrac1{N(N+1)}\bigr)$ and the total profit of the $N-1$ predators
+is at most $c_0X^2\,\tfrac{N-1}{N(N+1)}$. The cost $J_{\mathrm{liq}}$ is strictly increasing in $N$.
+\end{corollary}
+
+When aggregate inventory is positive, a participant with zero initial inventory sells early along $m_N$ against a
+mean downward price displacement of $\kappa_NX$ and buys back later along $m_0$ at the larger mean displacement
+$c_0X$. Since both $c_0-\kappa_N$ and $1/N$ decrease with $N$, each additional predator increases the
+liquidator's cost toward $c_0X^2$ while total predator profit tends to zero, because competition among predators
+dissipates the extracted rents in mutual price impact. As $N\to\infty$, the liquidator pays $c_0/\kappa_1$ times
+her stand-alone cost, equal to the limiting price of anarchy in~\eqref{eq:poa}, so a lone seller confronting many
+zero-inventory competitors incurs the same asymptotic cost multiple as an equally sized crowd of sellers.
+
+Unlike in \citet{BP}, where predation is worst under a small number of predators, here the seller's shortfall
+increases monotonically with $N$ while per-predator profit vanishes, as \citet{CN1} also find for exponential
+kernels with block penalties. Models that separate permanent and temporary impact and allow competitors to trade
+beyond the seller's deadline can exhibit liquidity provision instead of predation \citep{SS,CLV}; under a common
+deadline and a singular kernel, the inequality $c_0>\kappa_N$ rules out that regime. Finally, because predatory
+trading requires an initial short sale followed by repurchases, a no-purchase constraint eliminates predation and
+keeps zero-inventory participants inactive (Proposition~\ref{prop:sellonly}).
+
+\section{The power kernel}\label{sec:power}
+
+Let $G(t)=\lambda t^{-\gamma}$ with $\lambda>0$ and $0<\gamma<1$. The kernel is homogeneous, so the schedules
+$m_\theta$ depend on $T$ only through the scaling $t\mapsto t/T$ and all costs are proportional to
+$\lambda T^{-\gamma}$. For $\lambda=T=1$, equation~\eqref{eq:mthetaqe} takes the form
+\begin{equation}\label{eq:abel}
+  \theta\int_0^t(t-s)^{-\gamma}w(s)\,\dd s+\int_t^1(s-t)^{-\gamma}w(s)\,\dd s=c ,\qquad 0<t<1 ,
+\end{equation}
+which combines the left- and right-sided Riemann--Liouville fractional integrals of order $1-\gamma$ with unequal
+weights. At $\theta=1$ this is the symmetric weakly singular equation solved by \citet{GSS}, with density
+proportional to $(s(1-s))^{-(1-\gamma)/2}$. For general $\theta$, a density asymptotic to $s^{p-1}$ near $0$ can
+satisfy~\eqref{eq:abel} only if the leading terms of order $t^{p-\gamma}$ cancel between the two integrals; by
+Euler's reflection formula for the Gamma function, this requires $\theta\sin\pi(p-\gamma)=\sin\pi p$. The
+analogous cancellation at the right endpoint yields an exponent $q-1$ with $p+q=1+\gamma$, and the Beta density
+proportional to $s^{p-1}(1-s)^{q-1}$ turns out to satisfy~\eqref{eq:abel} identically.
+
+
+For $\theta\ge0$ let
+\begin{equation}\label{eq:ptheta}
+  p_\theta=\gamma+\frac1\pi\,\arg\bigl(\theta-\cos\pi\gamma+i\sin\pi\gamma\bigr)\in(\gamma,1],\qquad q_\theta=1+\gamma-p_\theta ,
+\end{equation}
+where $\arg$ takes values in $(0,\pi)$. Equivalently, $p_\theta$ is the unique solution in $(\gamma,1]$ of
+\begin{equation}\label{eq:sine}
+  \theta\,\sin\pi(p-\gamma)=\sin\pi p .
+\end{equation}
+Then $p_0=1$, $p_1=(1+\gamma)/2$, $p_\theta$ decreases to $\gamma$ as $\theta\to\infty$, and
+$p_{1/\theta}=q_\theta$.
+
+\begin{theorem}\label{thm:power}
+Let $G(t)=\lambda t^{-\gamma}$ with $\lambda>0$, $0<\gamma<1$. For every $\theta\ge0$, with $u=t/T$ and
+$p=p_\theta$, $q=q_\theta$,
+\begin{equation}\label{eq:beta}
+  m_\theta(\dd t)=\frac{u^{p-1}(1-u)^{q-1}}{B(p,q)}\,\frac{\dd t}{T},\qquad
+  c_\theta=\lambda T^{-\gamma}\,\frac{\Gamma(1+\gamma)\,\Gamma(p-\gamma)}{\Gamma(p)} .
+\end{equation}
+In particular the residual schedule and its constant are
+\begin{equation}\label{eq:resid}
+  m_0(\dd t)=\gamma(1-u)^{\gamma-1}\,\frac{\dd t}{T},\qquad c_0=\lambda T^{-\gamma}\,\frac{\pi\gamma}{\sin\pi\gamma},
+\end{equation}
+and $m_\infty(\dd t)=\gamma u^{\gamma-1}\,\dd t/T$. For $\theta>0$ the potentials are
+\begin{equation}\label{eq:potentials}
+  (\Lp m_\theta)(t)=\frac{c_\theta}{\theta}\,I_u(p-\gamma,1-p),\qquad
+  (\Lf m_\theta)(t)=c_\theta\bigl[1-I_u(p-\gamma,1-p)\bigr],\qquad 0<t<T,
+\end{equation}
+where $I_u(a,b)=B(a,b)^{-1}\int_0^uv^{a-1}(1-v)^{b-1}\dd v$ is the regularized incomplete Beta function. In
+particular the displacement $\Lp m_\theta$ caused by flow on the schedule $m_\theta$ increases from $0$ to
+$c_\theta/\theta$ over the window.
+\end{theorem}
+
+Theorem~\ref{thm:power} is proved in Appendix~\ref{app:C}. At $\theta=N$ the crowd schedule is the
+Beta$(p_N,q_N)$ distribution, whose density has endpoint exponents $p_N-1$ at $0$ and $q_N-1\ge p_N-1$ at $T$; by
+contrast, the density of $m_0$ is bounded at $0$ and diverges at $T$ with exponent $\gamma-1<p_N-1$, which is more
+singular than $m_N$ at either endpoint. As $N\to\infty$, $p_N-\gamma=\sin(\pi\gamma)/(\pi N)+O(N^{-2})$, so $m_N$
+converges to $m_\infty$ at rate $1/N$; since the cumulative distribution functions are monotone in $N$
+(Proposition~\ref{prop:monotone}), the $1$-Wasserstein distance between $m_N$ and $m_\infty$ equals the difference
+of their means, $T(p_N-\gamma)/(1+\gamma)$.
+
+Inversion of the generalized Abel equation~\eqref{eq:abel} for a general right-hand side goes back to Carleman and
+is treated in \citet[Chapter~6]{SKM}. The exponent relation~\eqref{eq:sine} appears in
+\citet[Appendix~B]{Buldyrev}, and \citet[Lemma~1]{PS} show that the Beta density in~\eqref{eq:beta} is the unique
+positive measure whose potential for the dual of a strictly stable process is constant on an interval. To apply
+Theorem~\ref{thm:nash}, we verify in Appendix~\ref{app:C} that this measure has finite energy, satisfies the weak
+identity~\eqref{eq:mtheta} for all signed measures in $\cM$, and has the constants given
+in~\eqref{eq:beta}--\eqref{eq:resid}.
+
+\begin{proposition}\label{prop:monotone}
+For the power kernel:
+\begin{enumerate}
+\item If $\theta<\theta'$ then $m_{\theta'}$ is smaller than $m_\theta$ in the likelihood-ratio order. In
+particular $m_\theta([0,t])$ is strictly increasing in $\theta$ for $0<t<T$.
+\item With $z_\theta=\tfrac{1+\gamma}2-p_\theta$, which increases from $0$ to $\tfrac{1-\gamma}2$ as $\theta$
+goes from $1$ to $\infty$,
+\begin{equation}\label{eq:kappa}
+  \kappa_\theta=\lambda T^{-\gamma}\,\frac{\Gamma(1+\gamma)}{2\cos(\pi\gamma/2)}\cdot
+  \frac{\Gamma(\tfrac12-z_\theta)\,\Gamma(\tfrac12+z_\theta)}{\Gamma(\tfrac{1+\gamma}2-z_\theta)\,\Gamma(\tfrac{1+\gamma}2+z_\theta)} ,
+\end{equation}
+and $\kappa_\theta$ is strictly increasing in $\theta$ on $[1,\infty)$. Hence $\PoA_N$ is strictly increasing
+in $N$, with
+\begin{equation}\label{eq:poainf}
+  \lim_{N\to\infty}\PoA_N=\frac{c_0}{\kappa_1}=\frac{\gamma\,B\bigl(\tfrac{1+\gamma}2,\tfrac{1+\gamma}2\bigr)}{\sin(\pi\gamma/2)} .
+\end{equation}
+\item For fixed $N\ge2$, $\PoA_N\to2N/(N+1)$ as $\gamma\downarrow0$. The bound~\eqref{eq:poa} is therefore sharp
+in the class of Assumption~\ref{ass:G}.
+\end{enumerate}
+\end{proposition}
+
+\begin{table}[t]
+\centering
+\caption{Power-kernel schedules and price of anarchy at three empirical decay exponents (described at the end of
+this section). Here $H_N(\tfrac12)=m_N([0,T/2])$ is the fraction of the average inventory executed in the first
+half of the horizon, and the last line of each block gives $0.1^{\gamma}$, the fraction of any deviation from the
+average executed by the residual schedule in the final tenth of the horizon.}
+\label{tab:power}
+\medskip
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+$\gamma$ & & $N=2$ & $N=6$ & $N=20$ & $N=\infty$ \\
+\midrule
+0.26 & $p_N$ & 0.421 & 0.303 & 0.272 & 0.260 \\
+     & $H_N(\tfrac12)$ & 0.698 & 0.800 & 0.826 & 0.835 \\
+     & $\PoA_N$ & 1.083 & 1.289 & 1.407 & 1.468 \\
+     & residual, last tenth & \multicolumn{4}{c}{0.550} \\
+\addlinespace
+0.42 & $p_N$ & 0.581 & 0.473 & 0.436 & 0.420 \\
+     & $H_N(\tfrac12)$ & 0.614 & 0.705 & 0.735 & 0.747 \\
+     & $\PoA_N$ & 1.039 & 1.156 & 1.231 & 1.272 \\
+     & residual, last tenth & \multicolumn{4}{c}{0.380} \\
+\addlinespace
+0.48 & $p_N$ & 0.631 & 0.533 & 0.496 & 0.480 \\
+     & $H_N(\tfrac12)$ & 0.593 & 0.675 & 0.704 & 0.717 \\
+     & $\PoA_N$ & 1.029 & 1.120 & 1.182 & 1.215 \\
+     & residual, last tenth & \multicolumn{4}{c}{0.331} \\
+\midrule
+\multicolumn{2}{@{}l}{bound $2N/(N+1)$} & 1.333 & 1.714 & 1.905 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/family.pdf}
+\caption{The family $m_\theta$ for $G(t)=t^{-0.42}$. Reflection about $t=T/2$ exchanges $\theta$ and $1/\theta$:
+the residual schedule ($\theta=0$) is the mirror image of the large-crowd limit ($\theta=\infty$), and the solo
+schedule ($\theta=1$) is symmetric. Line styles in (b) match those in (a); the thin diagonal marks the uniform
+schedule.}
+\label{fig:family}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/poa.pdf}
+\caption{Price of anarchy for the power kernel. The ticks on the left axis are the bounds $2N/(N+1)$, attained
+as $\gamma\downarrow0$. The shaded band is the range of exponents reported in \citet{BGPW,BKP} and \citet{MLKB}.}
+\label{fig:poa}
+\end{figure}
+
+Table~\ref{tab:power} and Figures~\ref{fig:family} and~\ref{fig:poa} evaluate these expressions numerically. When
+$\gamma$ is small, price impact decays slowly and early trades depress prices over most of the horizon, so the
+equilibrium front-loads execution more heavily and the price of anarchy approaches $2N/(N+1)$. As
+$\gamma\uparrow1$, impact decays rapidly, every schedule $m_\theta$ approaches the uniform distribution, and the
+price of anarchy tends to one. By Corollary~\ref{cor:predation}, the limiting ratio as $N\to\infty$ also gives the
+asymptotic cost multiple of a lone seller in the presence of infinitely many predators, corresponding to excess
+costs of $47\%$, $27\%$ and $22\%$ above her stand-alone benchmark at the three calibrated exponents. With a single
+predator, the seller's cost exceeds her stand-alone cost by $28\%$, $16\%$ and $12\%$, while the predator earns
+$19\%$, $12\%$ and $9\%$ of that benchmark.
+
+\begin{remark}[Stable processes]\label{rem:stable}
+Let $\alpha=1+\gamma$ and let $Z$ be the strictly $\alpha$-stable L\'evy process whose negative and positive
+jumps have intensity ratio $\theta:1$. By the exit-time formula of \citet{Rogozin}, $m_\theta([0,t])$ is the
+probability that $Z$, started at $t$, exits $(0,T)$ at the upper boundary; see also \citet{PS} and \citet{KPW}. A
+larger weight $\theta$ increases the intensity of negative jumps relative to positive ones; since $Z$ has zero
+mean, martingale compensation introduces a stronger positive drift and raises the probability of exiting at $T$.
+This yields a probabilistic interpretation of Proposition~\ref{prop:monotone}(i), with the operator
+$\mathcal T_\theta$ of Section~\ref{sec:rush} corresponding to the generator of $Z$.
+\end{remark}
+
+\paragraph{The measured exponents} Tables~\ref{tab:power} and~\ref{tab:standstill} use three published estimates,
+in whose notation our exponent $\gamma$ is written $\beta$ and lag $\ell$ is measured in trade time. \citet{BGPW}
+fit $\Gamma_0\,\ell_0^{\beta}/(\ell_0+\ell)^{\beta}$ to 2002 France T\'el\'ecom trades and report
+$\beta\approx0.42$ with $\ell_0=20$ (their Figure~9). Across eleven Paris Bourse stocks in 2002, \citet{BKP} fit
+$\Gamma_0/(\ell_0^2+\ell^2)^{\beta/2}$ and obtain exponents from $0.12$ to $0.44$ with median $0.26$ (their
+Table~2). On Tokyo Stock Exchange metaorders, \citet{MLKB} fit average impact trajectories to
+$(i+i_0)^{1-\beta}-i_0^{1-\beta}$ and estimate $\beta=0.48$. The first and third specifications correspond to
+shifted power kernels covered by Theorem~\ref{thm:regular}; for the second, whose concavity near zero falls
+outside that theorem (Section~\ref{sec:robust}), we use only its tail exponent. All three estimates come from
+normal market conditions over trade-time horizons of minutes to hours. While our theoretical results hold in any
+clock under which price impact is a convolution, it remains an open empirical question whether multi-day
+distressed liquidations follow the same decay exponents as routine order flow.
+
+\section{The price path}\label{sec:rush}
+
+We next examine when the equilibrium schedules are ordered in $\theta$ and whether the expected price falls
+monotonically during a sale. Since $E[P_t]=E[P^0_0]-(\Lp M)(t)$, by the price path we mean the displacement
+$\Lp M$ of the expected price; the unaffected price fluctuates around it and may jump. While the cost of the race
+is monotone in the size of the crowd for every kernel by Theorem~\ref{thm:twoprice}, monotonicity of the schedules
+and of the price path requires an additional condition on the kernel and can fail without it. We establish both
+monotonicity properties under such a condition via a duality between schedules and price paths, and then construct
+a counterexample when the condition fails.
+
+\paragraph{The volume that holds the price} For $0\le t\le T$ let
+\begin{equation}\label{eq:W}
+  W(t)=\frac{m_0([T-t,T])}{c_0}.
+\end{equation}
+Under the time reversal $\tau=T-t$, the residual identity $\Lf m_0=c_0$ becomes
+$\int_{[0,\tau)}G(\tau-r)\,\dd W(r)=1$ for quasi-every $\tau\in(0,T]$; thus trading according to $\dd W$ maintains
+a unit price displacement, and $W(t)$ is the cumulative volume required over an interval of length $t$. Because
+the restriction of $m_0$ to $[t_0,T]$ solves the residual equation on that subinterval, $W$ does not depend on the
+horizon $T$; it is continuous and nondecreasing with $W(0)=0$. For the power kernel $G(t)=\lambda t^{-\gamma}$ of
+Section~\ref{sec:power}, $W(t)=\sin(\pi\gamma)\,t^{\gamma}/(\lambda\pi\gamma)$. We say that $G$ satisfies
+condition~(H) on $[0,T]$ if
+\[
+  \text{(H)}\qquad W\ \text{is concave on }[0,T],
+\]
+that is, if maintaining a unit displacement requires a nonincreasing trading rate, or equivalently if the residual
+schedule $m_0$ has a nondecreasing density on $[0,T)$.
+
+\begin{proposition}\label{prop:waiting}
+If $G$ is positive and logarithmically convex, that is, if impact decays at a decreasing proportional rate,
+then $W'$ is nonincreasing. In particular \textup{(H)} holds for every $T$, $m_0$ has a nondecreasing density on
+$[0,T)$, and $m_0([0,t])\le t/T\le m_\infty([0,t])$ for all $t\in I$. If $G$ is completely monotone, so is $W'$.
+\end{proposition}
+
+\begin{proof}
+By a theorem of \citet{Hawkes}, in the form of \citet[Corollary~2.5]{SV}, $G$ is the potential density of a
+(possibly killed) special subordinator: the potential measure of the conjugate subordinator has a nonincreasing
+density $\rho$ on $(0,\infty)$, equal to the killing rate of the first plus the tail of its L\'evy measure, and
+carries no atom at the origin because $G(0+)=\infty$. At every $z>0$ the Laplace transforms of the two potential
+measures multiply to $1/z$, so $G*\rho=1$ almost everywhere on $(0,\infty)$. If $G$ is completely monotone, then
+so is $\rho$ by \citet[Theorem~4.1]{Hanyga}. The probability measure on $I$ with density $\rho(T-t)/\int_0^T\rho$
+has constant future potential almost everywhere on $I$. Since this measure is absolutely continuous, it does not
+charge the null set where its future potential differs from that constant, so by Tonelli's theorem its energy (twice
+the integral of the potential against the measure) is finite. By Lemma~\ref{lem:approx} and uniqueness in
+Theorem~\ref{thm:family}, this measure equals $m_0$, whence $W'=\rho$. Finally, since $m_0$ has a nondecreasing
+density on $[0,T)$, we have $m_0([0,t])\le t/T$, and $t/T\le m_\infty([0,t])$ follows because $m_\infty$ is the
+reflection of $m_0$.
+\end{proof}
+
+Completely monotone kernels, namely mixtures of exponentials $G(t)=\int e^{-zt}\,\varpi(\dd z)$, are
+logarithmically convex and include the power laws. In the proof above, the killing rate equals
+$(\int_0^\infty G)^{-1}$, which is positive for integrable kernels such as the tempered power law
+$t^{-\gamma}e^{-bt}$.
+
+\begin{theorem}[Duality]\label{thm:dual}
+Let $G$ satisfy Assumption~\ref{ass:G} and condition~\textup{(H)} on $[0,T]$, and let $\theta>0$. There is a
+unique probability measure $\pi_\theta$ on $I$ for which
+\begin{equation}\label{eq:dual}
+  \frac1\theta\int_{[0,t]}W(t-u)\,\pi_\theta(\dd u)+\int_{[t,T]}W(u-t)\,\pi_\theta(\dd u)
+\end{equation}
+does not depend on $t\in I$. It has no atoms, the constant value of~\eqref{eq:dual} is $1/c_\theta$, and
+\begin{equation}\label{eq:dualpath}
+  (\Lp m_\theta)(t)=\frac{c_\theta}\theta\,\pi_\theta([0,t)),\qquad
+  (\Lf m_\theta)(t)=c_\theta\,\pi_\theta((t,T])\qquad\text{for almost every }t\in I,
+\end{equation}
+\begin{equation}\label{eq:dualschedule}
+  m_\theta([0,t])=\frac{c_\theta}\theta\int_{[0,t]}W(t-u)\,\pi_\theta(\dd u)\qquad\text{for all }t\in I .
+\end{equation}
+\end{theorem}
+
+Equation~\eqref{eq:dual} has the same form as~\eqref{eq:mthetaqe}, with $-W$ in place of $G$ and $1/\theta$ in
+place of $\theta$. In the original game with kernel $G$, \eqref{eq:dualpath} shows that the normalized
+displacement $(\theta/c_\theta)\,\Lp m_\theta$ agrees almost everywhere with the distribution function of
+$\pi_\theta$. Because $\pi_\theta$ has no atoms, its distribution function is continuous on $I$, so $\Lp m_\theta$
+has a continuous representative, and~\eqref{eq:dual} characterizes $\pi_\theta$ as the equilibrium schedule of a
+dual problem with kernel $-W$. We prove Theorem~\ref{thm:dual} in Appendix~\ref{app:B} by applying the variational
+argument of Theorem~\ref{thm:family} to $-W$, which is convex precisely under~(H); conversely,
+\eqref{eq:dualschedule} recovers $m_\theta$ from $\pi_\theta$ via uniqueness in Theorem~\ref{thm:family}. For the
+power kernel, \eqref{eq:potentials} gives $\pi_\theta=\mathrm{Beta}(p_\theta-\gamma,1-p_\theta)$ on $[0,T]$, so in
+an $N$-trader race the displacement grows like $t^{p_N-\gamma}$ near $t=0$ (with exponent below $1/2$) and
+approaches its terminal value like $1-(1-t/T)^{1-p_N}$.
+
+\begin{theorem}[Monotone paths and ordered schedules]\label{thm:rush}
+Let $G$ satisfy Assumption~\ref{ass:G} and condition~\textup{(H)} on $[0,T]$.
+\begin{enumerate}
+\item For every $\theta>0$ the displacement $\Lp m_\theta$ is nondecreasing on $I$ and the future potential
+$\Lf m_\theta$ is nonincreasing, up to sets of measure zero.
+\item For every $t\in I$, $m_\theta([0,t])$ is nondecreasing in $\theta\in[0,\infty)$. In particular
+$m_\theta([0,t])+m_\theta([0,T-t])\ge1$ for $\theta\ge1$.
+\end{enumerate}
+\end{theorem}
+
+Part~(i) is immediate from~\eqref{eq:dualpath}. Part~(ii) follows from~(i) via a general comparison principle
+(Lemma~\ref{lem:compare}) that requires only Assumption~\ref{ass:G}: for $\theta<\theta'$ the difference
+$U_{\theta'}-U_\theta$ of cumulative distribution functions satisfies
+$\mathcal T_{\theta'}(U_{\theta'}-U_\theta)=-(\theta'-\theta)\,\tfrac{\dd}{\dd t}\Lp m_\theta$, where
+$\mathcal T_{\theta'}$ is a L\'evy-type integro-differential operator whose jump measure is the second derivative
+of $G$. Because $\mathcal T_{\theta'}$ satisfies the maximum principle, a nondecreasing displacement $\Lp m_\theta$
+forces $U_{\theta'}-U_\theta\ge0$. The final inequality in~(ii) then follows from $1/\theta\le\theta$ and
+Proposition~\ref{prop:duality}.
+
+Condition~(H) therefore implies that the expected price declines monotonically throughout a crowded sale and that
+$m_\theta$ shifts earlier in first-order stochastic dominance as $\theta$ increases; in particular, for
+$\theta\ge1$ the schedule $m_\theta$ is stochastically earlier than its time reversal $m_{1/\theta}$. For power
+kernels this ordering strengthens to the strict likelihood-ratio order (Proposition~\ref{prop:monotone}).
+
+\paragraph{Outside condition (H)} Neither part of Theorem~\ref{thm:rush} holds for all kernels satisfying
+Assumption~\ref{ass:G}, as the following counterexample shows.
+
+\begin{proposition}\label{prop:outside}
+Let $0<\gamma<1$ and $\log2<T\le1$, and for $\epsilon>0$ let $G_\epsilon(t)=\epsilon\,t^{-\gamma}+(1-t)_+$, a kernel
+that satisfies Assumption~\ref{ass:G}. For every $\theta\ge1$ there is $\epsilon_0>0$ such that for
+$0<\epsilon<\epsilon_0$ the family $(m_\theta)$ of the kernel $G_\epsilon$ has the following properties.
+\begin{enumerate}
+\item The displacement $\Lp m_\theta$ does not coincide almost everywhere on $I$ with a nondecreasing function.
+\item If $\theta>1$, there is $t\in(0,T)$ with $m_\theta([0,t])<m_1([0,t])$.
+\end{enumerate}
+\end{proposition}
+
+Here $G_\epsilon$ adds a small power-law term to the tent kernel $(1-t)_+$, whose impact decays linearly and
+vanishes at lag~$1$, while the horizon $T\in(\log 2,1]$ covers between $69\%$ and $100\%$ of that decay time. In
+Appendix~\ref{app:B} we let $\epsilon\downarrow0$ and compute the limiting schedules and displacements explicitly.
+Both conclusions of Theorem~\ref{thm:rush} fail because $(1-t)_+$ decays at a constant rate: as
+$\epsilon\downarrow0$, the solo schedule $m_1$ places mass $1/2$ at $t=0$ and $1/2$ at $t=T$ with no trading in
+$(0,T)$, so the expected price recovers between the endpoints, whereas for $\theta>1$ the incentive to sell after
+rivals' impact has decayed produces an exponentially increasing trading rate inside $(0,T)$ and leaves strictly
+less than $1/2$ at $t=0$ whenever $T>\log 2$.
+
+Even when the price path and cumulative schedules fail to be monotone, $\kappa_\theta$ still increases strictly on
+$[1,\infty)$ by Theorem~\ref{thm:twoprice}, so a larger crowd always incurs a higher total cost. The counterexample
+in Proposition~\ref{prop:outside} perturbs a bounded kernel by a small singular term; what characterizes the exact
+class of kernels for which each part of Theorem~\ref{thm:rush} holds remains open.
+
+\section{Coordination}\label{sec:coordination}
+
+\subsection{Why coordination fails}
+
+As a group, the traders minimize aggregate execution cost by liquidating $X$ along the solo schedule $m_1$: under
+the profile $(x_im_1)_{i=1}^N$, total execution cost falls by the fraction $1-1/\PoA_N$ relative to the Nash
+equilibrium (Corollary~\ref{cor:poa}). For $N\ge2$, however, this cooperative profile is not a Nash equilibrium
+because its aggregate flow $Xm_1$ differs from $Xm_N$; by Theorem~\ref{thm:nash} at least one participant, and
+with equal positions every participant, can lower her cost by deviating. When positions are unequal, smaller
+holders may even prefer the race to full cooperation.
+
+\begin{proposition}[Who would agree]\label{prop:whosigns}
+Let $X>0$. In the cooperative profile, in which trader $i$ executes $x_im_1$, she pays $\kappa_1Xx_i$. She pays
+less in the Nash equilibrium of Theorem~\ref{thm:nash} if and only if
+\[
+  \frac{x_i}{\xbar}<\frac{c_0-\kappa_N}{c_0-\kappa_1},
+\]
+and the ratio on the right lies strictly between $0$ and $1$ for $N\ge2$.
+\end{proposition}
+
+\begin{proof}
+Her cooperative cost is $\cA(Xm_1,x_im_1)=\kappa_1Xx_i$, and her equilibrium cost is
+$X[\kappa_N\xbar+c_0(x_i-\xbar)]$ by~\eqref{eq:twoprice}. The difference of the two is
+$X[(c_0-\kappa_1)x_i-(c_0-\kappa_N)\xbar]$, and $\kappa_1<\kappa_N<c_0$ by~\eqref{eq:ineq2}.
+\end{proof}
+
+For the power kernel and six traders, the threshold $(c_0-\kappa_N)/(c_0-\kappa_1)$ equals $0.38$, $0.43$ and
+$0.44$ at $\gamma=0.26$, $0.42$ and $0.48$. Thus a participant holding less than roughly two fifths of the mean
+position incurs a lower cost in the Nash equilibrium than under full cooperation, because the negative deviation
+adjustment $c_0(x_i-\xbar)$ in~\eqref{eq:twoprice} outweighs the higher crowd rate $\kappa_N$; large holders gain
+from a coordinated unwind, whereas sufficiently small holders strictly prefer the race. To study unilateral and
+coalition deviations from $m_1$, we next solve the subgame in which a subset of traders remains committed.
+
+Partition the traders into a set $C$ of \emph{committed} traders and a set $D$ of $K\ge2$ \emph{defectors}. Each
+committed trader $i\in C$ executes $x_im_1$ unconditionally, while the defectors observe this commitment and play
+a Nash equilibrium among themselves, each $i\in D$ choosing $\mu_i\in\cM$ of mass $x_i$ to minimize $J_i$ against
+the remaining $N-1$ schedules. Write $X_C=\sum_{i\in C}x_i$ and $\xbar_D=K^{-1}\sum_{i\in D}x_i$, and let
+$\Delta_K=\kappa_K-\kappa_1>0$ denote the excess unit cost of a $K$-trader race.
+
+\begin{theorem}[Committed traders]\label{thm:commit}
+Let $G$ satisfy Assumption~\ref{ass:G} and $2\le K\le N$. The defectors have a unique equilibrium,
+\begin{equation}\label{eq:commit}
+  \mu_i=\xbar_D\,m_K+\frac{X_C}{K-1}\,\bigl(m_K-m_1\bigr)+(x_i-\xbar_D)\,m_0,\qquad i\in D .
+\end{equation}
+If $x_i=1$ for all $i$, each defector trades on the schedule $\alpha\,m_K-(\alpha-1)\,m_1$ with
+$\alpha=(N-1)/(K-1)$, and the costs of a defector and of a committed trader are
+\begin{align}
+  J_D&=N\kappa_1+\frac{(N-1)\,(K^2-N)}{(K-1)^2}\,\Delta_K, \label{eq:JD}\\
+  J_C&=N\kappa_1+\frac{(N-1)\,K\,(K+1)}{(K-1)^2}\,\Delta_K . \label{eq:JC}
+\end{align}
+Under full cooperation each trader pays $N\kappa_1$, and in the Nash equilibrium $N\kappa_N$, which
+is~\eqref{eq:JD} with $K=N$.
+\end{theorem}
+
+\begin{proof}
+The aggregate flow is $M=K\xbar_D\,m_K+\tfrac{X_C}{K-1}(Km_K-m_1)$. For $h\in\cM$ with $h(I)=0$ and $i\in D$, the
+linear term in~\eqref{eq:variation} is
+\begin{multline*}
+  \cA(M,h)+\cA(h,\mu_i)=\xbar_D\bigl[K\cA(m_K,h)+\cA(h,m_K)\bigr]+(x_i-\xbar_D)\,\cA(h,m_0)\\
+  +\frac{X_C}{K-1}\Bigl(\bigl[K\cA(m_K,h)+\cA(h,m_K)\bigr]-\bigl[\cA(m_1,h)+\cA(h,m_1)\bigr]\Bigr),
+\end{multline*}
+and every bracket vanishes by~\eqref{eq:mtheta}. Hence each $\mu_i$ is a best response, with the cost of a
+deviation $h$ again equal to $\tfrac12\cE(h)$. Uniqueness is proved as in Theorem~\ref{thm:nash}; the committed
+flow is the same in both profiles and cancels.
+
+Now let $x_i=1$ for all $i$, so that $\xbar_D=1$ and $X_C=N-K$. Each defector uses
+$m_K+\tfrac{N-K}{K-1}(m_K-m_1)=\alpha m_K-(\alpha-1)m_1$, and the aggregate flow is $M=K\alpha m_K-(\alpha-1)m_1$. By
+Proposition~\ref{prop:gram} and $c_K=(K+1)(\kappa_1+\Delta_K)$, $c_1=2\kappa_1$,
+\[
+  g(K,1)=\frac{c_K-c_1}{K-1}=\kappa_1+b,\qquad g(1,K)=\frac{Kc_1-c_K}{K-1}=\kappa_1-b,\qquad b=\frac{K+1}{K-1}\,\Delta_K .
+\]
+Then $J_C=\cA(M,m_1)=K\alpha(\kappa_1+b)-(\alpha-1)\kappa_1=N\kappa_1+K\alpha b$, because $K\alpha-\alpha+1=N$, and
+\begin{multline*}
+  J_D=\cA\bigl(M,\alpha m_K-(\alpha-1)m_1\bigr)\\
+  =K\alpha^2(\kappa_1+\Delta_K)-K\alpha(\alpha-1)(\kappa_1+b)-\alpha(\alpha-1)(\kappa_1-b)+(\alpha-1)^2\kappa_1 .
+\end{multline*}
+The coefficient of $\kappa_1$ is again $N$, and the remaining terms simplify to $\alpha\,\Delta_K\,(K+1-\alpha)$,
+which gives~\eqref{eq:JD}.
+\end{proof}
+
+Because $K\Lp m_1+\Lf m_1=c_1+(K-1)\Lp m_1$, the term $-\tfrac{X_C}{K-1}m_1$ in~\eqref{eq:commit} cancels the
+price displacement generated by the committed traders and reduces the defectors' first-order condition to the
+defining equation of $m_K$. Each defector therefore places weight $\xbar_D+X_C/(K-1)$ on $m_K$ (more than in a
+$K$-trader game without committed flow), and when positions are equal the costs~\eqref{eq:JD}--\eqref{eq:JC}
+depend on $G$ only through $\kappa_1$ and $\Delta_K$.
+
+\subsection{The standstill game}
+
+We now take equal inventories and compare the outcomes as the number of defectors varies.
+
+\begin{theorem}[Leaving the standstill]\label{thm:unravel}
+Let $G$ satisfy Assumption~\ref{ass:G} and let $N\ge2$ traders have equal inventories $x_i=1$. Write
+$x_\theta=(\theta-1)/(\theta+1)$.
+\begin{enumerate}
+\item If all others keep the cooperative schedule, a trader who moves to the schedule
+$m_1+\tfrac{N-1}{2x_\theta}(m_\theta-m_1)$, for any $\theta>1$, pays
+$N\kappa_1-(N-1)^2\Delta_\theta/(4x_\theta^2)$, and each of the others then pays
+$N\kappa_1+(N-1)\Delta_\theta/(2x_\theta^2)$. A trader who moves to the schedule $m_\theta$ itself, which contains no
+purchases, pays $N\kappa_1-\Delta_\theta\,((N-1)/x_\theta-1)<N\kappa_1$.
+\end{enumerate}
+Let now $N-K$ traders be committed to the cooperative schedule, $2\le K\le N$, and let $J_D=J_D(K)$ and
+$J_C=J_C(K)$ be the costs~\eqref{eq:JD} and~\eqref{eq:JC}.
+\begin{enumerate}\setcounter{enumi}{1}
+\item A committed trader pays more than under full cooperation: $J_C>N\kappa_1$ for $K<N$.
+\item A defector pays less than under full cooperation if and only if $K^2<N$, and exactly the cooperative
+cost if $K^2=N$.
+\item The cost $J_D$ of a defector is strictly increasing in $K$.
+\item For $3\le K\le N$, $J_D(K)<J_C(K-1)$: a committed trader gains by joining the defectors, after the
+defectors have adjusted to her arrival.
+\item If $K<N$ and $K(3N+1)\ge N(N-1)$, a committed trader pays at least as much as in the Nash equilibrium,
+$J_C(K)\ge N\kappa_N$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Let $h=s\,(m_\theta-m_1)$ for $s\in\R$. The aggregate flow is $Nm_1+h$, and $\cE(m_1,h)=c_1h(I)=0$, so the
+deviating trader pays
+\[
+  \cA(Nm_1+h,\,m_1+h)=N\kappa_1+(N-1)\,\cA(m_1,h)+\tfrac12\cE(h) .
+\]
+By Proposition~\ref{prop:gram}, as in the preceding proof with $\theta$ in place of $K$,
+$\cA(m_1,m_\theta-m_1)=g(1,\theta)-\kappa_1=-\Delta_\theta/x_\theta$, and
+$\tfrac12\cE(m_\theta-m_1)=\Delta_\theta$ by~\eqref{eq:energyid}. Her cost is therefore
+$N\kappa_1-(N-1)\,s\,\Delta_\theta/x_\theta+s^2\Delta_\theta$ for every $s\in\R$; minimizing over $s$ gives
+$s=(N-1)/(2x_\theta)$ and the first value stated, while $s=1$ gives the cost at $m_\theta$ (note that
+$x_\theta<1\le N-1$). A trader who keeps the cooperative schedule pays
+$\cA(Nm_1+h,m_1)=N\kappa_1-\cA(m_1,h)=N\kappa_1+s\,\Delta_\theta/x_\theta$.
+
+Parts~(ii) and~(iii) follow directly from~\eqref{eq:JC} and~\eqref{eq:JD}, since $\Delta_K>0$ by
+Theorem~\ref{thm:twoprice}. For~(iv)--(vi) we use Proposition~\ref{prop:growth}, by which $\Delta_K$ is increasing
+and $\Delta_K/x_K^2$ is nonincreasing in $K$.
+
+(iv) For $K^2\ge N$, the factor $(K^2-N)/(K-1)^2$ is nonnegative and has derivative $2(N-K)/(K-1)^3\ge0$ for
+$K\le N$, while $\Delta_K$ is positive and strictly increasing. For $K^2<N$,
+$J_D-N\kappa_1=-(N-1)\,(N-K^2)\,(K+1)^{-2}\,\Delta_K/x_K^2$ is minus the product of $N-1$ and three positive
+factors on $K\ge2$, of which $N-K^2$ and $(K+1)^{-2}$ are strictly decreasing and $\Delta_K/x_K^2$ is
+nonincreasing.
+
+(v) If $K^2\le N$ then $J_D(K)\le N\kappa_1<J_C(K-1)$. Otherwise, by~\eqref{eq:growth},
+$\Delta_K\le(x_K/x_{K-1})^2\Delta_{K-1}$ with $x_K/x_{K-1}=K(K-1)/((K+1)(K-2))$, so
+\[
+  \frac{K^2-N}{(K-1)^2}\,\Delta_K\le\frac{(K^2-N)\,K^2}{(K+1)^2(K-2)^2}\,\Delta_{K-1}
+  <\frac{K\,(K-1)}{(K-2)^2}\,\Delta_{K-1} ,
+\]
+the last inequality being $(K^2-N)K<(K-1)(K+1)^2$, which holds because the right side is $K^3+K^2-K-1$.
+
+(vi) By~\eqref{eq:growth}, $\Delta_N\le(x_N/x_K)^2\Delta_K$, and $N(x_N/x_K)^2\le(N-1)K(K+1)/(K-1)^2$ is equivalent
+to $N(N-1)(K+1)\le K(N+1)^2$, that is, to $K(3N+1)\ge N(N-1)$.
+\end{proof}
+
+All six statements hold for every kernel satisfying Assumption~\ref{ass:G}, across subgames indexed by the number
+of traders who commit before $t=0$. By~(i), a single defector breaks full cooperation and lowers her cost by an
+amount of order $N^2$: taking $\theta=2$ already yields a saving of $\tfrac94(N-1)^2\Delta_2$, which exceeds the
+per-defector saving $(N-1)(N-4)\Delta_2$ when $K=2$. This $O(N^2)$ reduction relies on overselling early and
+buying back later; if the defector instead uses the sell-only schedule $m_\theta$, her saving remains strictly
+positive and of order $N$ (Proposition~\ref{prop:sellstandstill}). By~(iii) and~(v), defectors pay less than under
+full cooperation only when $K<\sqrt N$, yet once two or more traders have left the agreement, each remaining
+committed trader strictly reduces her cost by defecting as well.
+
+Formula~\eqref{eq:commit} applies only for $K\ge2$. At $K=1$, Proposition~\ref{prop:growth} shows that
+$\Delta_\theta/x_\theta^2$ is nonincreasing in $\theta$, so the family of deviations in~(i) improves monotonically
+as $\theta\downarrow1$. Consequently, the limit
+\begin{equation}\label{eq:Ldef}
+  \chi=\lim_{\theta\downarrow1}\frac{\Delta_\theta}{x_\theta^2}=\sup_{\theta>1}\frac{\Delta_\theta}{x_\theta^2}\in(0,\infty]
+\end{equation}
+is well defined, and a lone defector can drive her cost arbitrarily close to $N\kappa_1-\tfrac14(N-1)^2\chi$.
+Whether this infimum is attained in $\cM$ depends on $G$; for power kernels it is finite and attained in closed
+form.
+
+\begin{proposition}\label{prop:lone}
+Let $G(t)=\lambda t^{-\gamma}$, $x_i=1$ for all $i$, and suppose $N-1$ traders are committed to $m_1$. The
+remaining trader's best response is
+\begin{equation}\label{eq:lone}
+  \mu(\dd t)=\Bigl[1-(N-1)\,\frac{\cot(\pi\gamma/2)}{2\pi}\,\log\frac{t}{T-t}\Bigr]m_1(\dd t),
+\end{equation}
+and the costs are
+\begin{equation}\label{eq:lonecost}
+  J_D=N\kappa_1\Bigl[1-\vartheta\,\frac{(N-1)^2}{2N}\Bigr],\qquad
+  J_C=N\kappa_1\Bigl[1+\vartheta\,\frac{N-1}{N}\Bigr],
+\end{equation}
+where, with $\psi'$ the trigamma function,
+\begin{equation}\label{eq:vartheta}
+  \vartheta=\frac{c''_\theta\big|_{\theta=1}}{c_1}=\frac{\cot^2(\pi\gamma/2)}{2\pi^2}
+  \Bigl[\psi'\bigl(\tfrac12\bigr)-\psi'\bigl(\tfrac{1+\gamma}2\bigr)\Bigr]>0 .
+\end{equation}
+Moreover $\chi=2\vartheta\kappa_1$, so that $J_D=N\kappa_1-\tfrac14(N-1)^2\chi$.
+\end{proposition}
+
+At $\gamma=0.26$, $0.42$ and $0.48$, the constant $\vartheta$ in~\eqref{eq:vartheta} equals $0.427$, $0.182$ and
+$0.134$. Under~\eqref{eq:lone}, the defector sells at a higher rate than $m_1$ on $(0,T/2)$, continues selling on
+$(T/2,t^*)$ up to $\log(t^*/(T-t^*))=2\pi\tan(\pi\gamma/2)/(N-1)$, and buys back on $(t^*,T)$ while the committed
+traders finish liquidating; she thus oversells her initial position and repurchases the excess near the close. At
+$N=6$ and $\gamma=0.42$, the sign change occurs at $t^*=0.73\,T$, where cumulative sales peak at $1.51$ units.
+
+\begin{table}[t]
+\centering
+\caption{The standstill game with $N=6$ equal traders, of whom $K$ defect from the cooperative schedule.
+Entries are costs divided by the cost $N\kappa_1$ that each trader bears under full cooperation, from
+Theorem~\ref{thm:commit} and Proposition~\ref{prop:lone}.}
+\label{tab:standstill}
+\medskip
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+$\gamma$ & & $K=1$ & $K=2$ & $K=3$ & $K=4$ & $K=5$ & $K=6$ \\
+\midrule
+0.26 & defector & 0.111 & 0.862 & 1.104 & 1.205 & 1.258 & 1.289 \\
+     & committed & 1.356 & 1.415 & 1.414 & 1.410 & 1.407 & \\
+\addlinespace
+0.42 & defector & 0.620 & 0.936 & 1.052 & 1.106 & 1.137 & 1.156 \\
+     & committed & 1.152 & 1.193 & 1.206 & 1.212 & 1.216 & \\
+\addlinespace
+0.48 & defector & 0.720 & 0.952 & 1.039 & 1.081 & 1.105 & 1.120 \\
+     & committed & 1.112 & 1.145 & 1.157 & 1.163 & 1.166 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/standstill.pdf}
+\caption{The standstill game for the power kernel. (a) Cumulative schedules for $N=6$, $\gamma=0.42$: the
+committed traders follow $m_1$; a lone defector sells one and a half times her inventory and buys the excess
+back; three defectors overshoot slightly; the dotted line is the Nash schedule $m_6$. (b) Costs relative to
+full cooperation as a function of the number of defectors, for $\gamma=0.26$ and $0.42$ (for $0.48$ see
+Table~\ref{tab:standstill}); solid lines and filled markers are defectors, dashed lines and open markers
+committed traders. (c) A single defector among $N$ traders: her cost (solid)
+and the cost of the others (dashed) for $\gamma=0.26$, $0.42$, $0.48$.}
+\label{fig:standstill}
+\end{figure}
+
+Table~\ref{tab:standstill} and Figure~\ref{fig:standstill} report these costs for $N=6$. Because a lone
+defector's saving in~\eqref{eq:lonecost} grows like $(N-1)^2$ against the $O(N)$ cooperative cost $N\kappa_1$, at
+$N=6$ she reduces her cost by $89\%$, $38\%$ and $28\%$ across the three exponents, and her cost turns negative
+once $N$ reaches $7$, $13$ and $17$. Likewise, by~\eqref{eq:JD}, any fixed number $K\ge2$ of defectors earns
+$O(N^2)$ net profits as $N\to\infty$, whereas for fixed $N$ the defector cost $J_D(K)$ increases with $K$ and
+exceeds $N\kappa_1$ once $K>\sqrt N$ (between $2$ and $3$ for $N=6$).
+
+The schedules behind Table~\ref{tab:standstill} involve intermediate purchases: under a power kernel, the
+$K$-defector density of Theorem~\ref{thm:commit} (for $K<N$) turns negative near $T$ because $m_1$ has the
+stronger terminal singularity, and so does~\eqref{eq:lone} because $\log(t/(T-t))\to+\infty$ as $t\uparrow T$.
+When purchases are ruled out, the lone defector's saving drops from order $N^2$ to order $N$, but deviating from
+$m_1$ remains strictly profitable.
+
+\begin{proposition}[Leaving without purchases]\label{prop:sellstandstill}
+Let $G$ satisfy Assumption~\ref{ass:G}, let $N\ge2$ traders have equal inventories $x_i=1$, let $N-K$ of them be
+committed to the cooperative schedule, $1\le K\le N$, and let the others be restricted to nonnegative
+schedules.
+\begin{enumerate}
+\item The uncommitted traders have exactly one Nash equilibrium. In particular a lone defector who may only
+sell has a unique best response $\mu^*$.
+\item Let $J_D^+$ be the cost of the lone defector at $\mu^*$. Then $J_D^+>\kappa_1$, and
+\[
+  (N-2)\,(c_0-\kappa_1)\ \le\ \sup_{\theta>1}\,\Delta_\theta\Bigl(\frac{N-1}{x_\theta}-1\Bigr)\ \le\ N\kappa_1-J_D^+\ <\ (N-1)\,\kappa_1 ,
+\]
+where the supremum is positive. Each committed trader then pays at least $N\kappa_1+(N\kappa_1-J_D^+)/(N-1)$.
+\item For the power kernel there are constants $0<a_\gamma<b_\gamma$, depending on $\gamma$ only, such that
+$a_\gamma\,\lambda T^{-\gamma}N^{2\gamma/(1+\gamma)}\le J_D^+\le b_\gamma\,\lambda T^{-\gamma}N^{2\gamma/(1+\gamma)}$ for all $N\ge2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) This is the game of Proposition~\ref{prop:sellonly} with exogenous committed flow $Q=(N-K)\,m_1$; the proof of
+Proposition~\ref{prop:sellonly} in Appendix~\ref{app:A} includes an arbitrary nonnegative flow $Q\in\cM$.
+
+(ii) A lone defector who uses a probability measure $\nu\in\cM$ pays
+$J(\nu)=\cA((N-1)m_1+\nu,\nu)=(N-1)\,\cA(m_1,\nu)+\tfrac12\cE(\nu)$. The first term is nonnegative, and
+$\tfrac12\cE(\nu)\ge\kappa_1$ with equality only for $\nu=m_1$, because $\cE(\nu)=\cE(m_1)+\cE(\nu-m_1)$; since
+$\cA(m_1,m_1)=\kappa_1>0$, it follows that $J(\nu)>\kappa_1$. For the lower bounds take $\nu=m_\theta$, for which
+$J(m_\theta)=N\kappa_1-\Delta_\theta((N-1)/x_\theta-1)<N\kappa_1$ by Theorem~\ref{thm:unravel}(i), and let
+$\theta\to\infty$: then $x_\theta\to1$ and $\Delta_\theta\to c_0-\kappa_1$ by Proposition~\ref{prop:limits}. Finally
+let $h=\mu^*-m_1$. As in the proof of Theorem~\ref{thm:unravel}(i), $J_D^+=N\kappa_1+(N-1)\,\cA(m_1,h)+\tfrac12\cE(h)$,
+and a committed trader pays $N\kappa_1-\cA(m_1,h)$; her additional cost $-\cA(m_1,h)$ therefore equals
+$(N\kappa_1-J_D^++\tfrac12\cE(h))/(N-1)$. Part~(iii) is proved in Appendix~\ref{app:C}.
+\end{proof}
+
+Whereas with intermediate purchases the first defector saves an amount of order $N^2$ and earns a net profit in a
+sufficiently large crowd, under the sell-only constraint her saving is strictly positive and of order $N$, bounded
+between $(N-2)(c_0-\kappa_1)$ and $(N-1)\kappa_1$; her own cost $J_D^+$ remains strictly above $\kappa_1$, and the
+total extra cost borne by the committed traders exceeds her saving. For the power kernel, $J_D^+$ grows like
+$N^{2\gamma/(1+\gamma)}$, strictly slower than the $O(N)$ cooperative cost; the upper bound in the proof comes
+from liquidating on an initial interval of length $T\,N^{-2/(1+\gamma)}$. All these scaling relations hold at unit
+inventory per trader ($X=N$). Under the alternative normalization of a fixed total inventory $X$ divided equally
+as $x_i=X/N$, every cost is multiplied by $(X/N)^2$. When purchases are allowed, a lone defector can save
+$\tfrac94(1-1/N)^2\Delta_2X^2$, and $\tfrac12\vartheta\kappa_1(1-1/N)^2X^2$ under the power kernel, which remains
+of order $X^2$ even as her stake $X/N$ vanishes because she trades against the full aggregate volume $X$. Without
+purchases, she saves less than her own cooperative cost $\kappa_1X^2/N$, which vanishes as $O(1/N)$. In a computed
+sell-only example with $N=6$ and $\gamma=0.42$, the lone defector pays $0.73$ times her cooperative cost and each
+committed trader pays $1.08$ times, compared with $0.62$ and $1.15$ in Table~\ref{tab:standstill}.
+
+We can formalize participation as a two-stage cartel game in the sense of \citet{dAJGW}. Before trading opens, the
+$N$ participants simultaneously choose whether to bind themselves to $m_1$, as if delegating execution to an
+independent trustee; in the second stage, after observing who committed, the $K$ uncommitted traders
+simultaneously choose schedules in $\cM$. Subgames with $K\ge2$ admit the unique Nash equilibrium of
+Theorem~\ref{thm:commit} with costs $J_D(K)$ and $J_C(K)$, while $K=1$ reduces to a single-agent optimization
+problem.
+
+\begin{corollary}[No stable standstill]\label{cor:participation}
+Let $G$ satisfy Assumption~\ref{ass:G}, let $N\ge3$ traders have equal inventories, and let every second stage
+with at least two uncommitted traders be played at its Nash equilibrium.
+\begin{enumerate}
+\item If $2\le K\le N-1$ traders are uncommitted, each committed trader gains by not committing:
+$J_D(K+1)<J_C(K)$.
+\item If nobody commits, no trader gains by committing: $J_C(N-1)>J_D(N)$.
+\item If everybody commits, a trader who does not commit instead has a schedule in the second stage that costs
+her less than $N\kappa_1$.
+\end{enumerate}
+For the power kernel, and for every $N\ge2$, every second stage has a unique equilibrium, not committing is a
+strictly dominant decision in the first stage, and the two-stage game has exactly one subgame-perfect
+equilibrium, with or without randomization in the first stage: nobody commits and all traders play the Nash
+equilibrium of Theorem~\ref{thm:nash}.
+\end{corollary}
+
+\begin{proof}
+Part~(i) is Theorem~\ref{thm:unravel}(v) with $K+1$ in place of $K$, (ii) is the same statement with $K=N$, and
+(iii) is Theorem~\ref{thm:unravel}(i). For the power kernel the lone defector has a unique best response
+(Proposition~\ref{prop:lone}), so every second stage has a unique equilibrium. When $m$ of the other $N-1$ traders
+do not commit, a trader pays $J_D(m+1)$ if she does not commit and $J_C(m)$ if she does, with $J_C(0)=N\kappa_1$.
+We have $J_D(1)<J_C(0)$ because $\vartheta>0$. Next, $J_D(2)-N\kappa_1=(N-1)(4-N)\Delta_2$ by~\eqref{eq:JD}, while
+by~\eqref{eq:lonecost} and~\eqref{eq:Ldef}, $J_C(1)-N\kappa_1=(N-1)\,\vartheta\kappa_1=\tfrac12(N-1)\chi\ge\tfrac92(N-1)\Delta_2$,
+since $x_2=\tfrac13$; hence $J_D(2)<J_C(1)$. Finally $J_D(m+1)<J_C(m)$ for $2\le m\le N-1$ by~(i). Not committing
+is therefore strictly dominant, and a strictly dominant decision is taken with probability one in every
+equilibrium of the first stage.
+\end{proof}
+
+Parts~(i) and~(iii) hold for every kernel satisfying Assumption~\ref{ass:G}; hence, irrespective of whether the
+$K=1$ problem has a solution in $\cM$, neither full commitment nor any partial cartel facing $2\le K\le N-1$
+outsiders is stable in the first stage. Under the sell-only constraint, Proposition~\ref{prop:sellstandstill}
+yields a unique equilibrium in every second-stage subgame and again rules out full commitment, although
+closed-form costs for $K\ge2$ are not available. Thus an agreement that cannot be enforced fails because the
+first trader to leave it gains (Theorem~\ref{thm:unravel}(i)), and even a binding agreement fails at the signing
+stage by Corollary~\ref{cor:participation}. Even if the $N-K$ signatories pool their inventories and trade jointly as a
+single player against the $K$ outsiders, the second stage reduces to Theorem~\ref{thm:nash} with $K+1$ players and
+each signatory pays $N[w\,\kappa_{K+1}+(1-w)\,c_0]$ with $w=N/((K+1)(N-K))$, because the coalition's excess
+position above the $(K+1)$-player mean is liquidated at the residual rate $c_0$. For $N=6$, $K=3$ and
+$\gamma=0.42$, joint optimization by three signatories reduces each member's cost only from $1.21$ to $1.19$ times
+$N\kappa_1$, still above the open-race multiple $1.16$.
+
+\emph{Who pays.} By Theorem~\ref{thm:unravel}(ii), traders who remain on $m_1$ while others defect always pay more
+than under full cooperation. For every kernel satisfying Assumption~\ref{ass:G}, Theorem~\ref{thm:unravel}(vi)
+shows that their cost reaches or exceeds the open-race cost $N\kappa_N$ once $K\ge N(N-1)/(3N+1)$, or roughly a
+third of the participants. This threshold is sufficient for every kernel in the class; the crossover can occur
+earlier, and $J_C(K)$ need not increase with $K$. In Table~\ref{tab:standstill} ($N=6$), $J_C(K)$ exceeds
+$N\kappa_6$ from $K=2$ onward at $\gamma=0.42$ and $0.48$, and already at $K=1$ when $\gamma=0.26$ (where $J_C(K)$
+peaks at $K=2$). The gap between the two groups widens when part of the impact is permanent: as $r_g\to1$,
+\eqref{eq:permanent} gives
+$\Delta_K/\kappa_1\to(K-1)/(K+1)$, so by~\eqref{eq:JC} the ratio $J_C(K)/(N\kappa_1)$ tends to
+$1+(N-1)K/[N(K-1)]$, which exceeds the open-race limit $2N/(N+1)$ for every $2\le K<N$ and attains its maximum at
+$K=2$. With six traders this limit yields $1.31$ times the cooperative cost for each of three defectors versus
+$2.25$ times for each committed trader, and $0.44$ versus $2.67$ when two defect, compared with $1.05$ and $1.21$,
+and $0.94$ and $1.19$, in Table~\ref{tab:standstill} at $\gamma=0.42$.
+
+\subsection{An illustration: the Archegos liquidation}\label{sec:archegos}
+
+The 2021 default of Archegos Capital Management provides a documented case of an attempted liquidation standstill.
+Archegos had built concentrated equity exposures via total return swaps across multiple prime brokers; because the
+brokers hedged those swaps by holding the underlying shares, they were left with overlapping positions to
+liquidate upon default. According to the Special Committee report commissioned by Credit Suisse's board
+\citep{CSreport}, the brokers rejected Archegos's request for a standstill on 25~March 2021 (pp.~23, 126--127 of
+the printed report), and on 27~March seven of them (including Wells Fargo, whose stance the report does not
+record) discussed a managed liquidation under which an independent third party would assign each lender a pre-set
+percentage selling band. Deutsche Bank, Morgan Stanley and Goldman Sachs declined to participate, whereas Credit
+Suisse, UBS and Nomura signed a managed-liquidation agreement on 28~March (p.~128). Counsel attended every call
+and read a script ``making clear that no broker was permitted to disclose its Archegos-related positions''
+(p.~128, note~133). The banks therefore knew the aggregate exposure announced by Archegos but not individual rival
+stakes; this information structure is close to Remark~\ref{rem:info}, except that Archegos disclosed
+portfolio-wide gross exposure rather than security-by-security share counts $X$. In the government's sentencing
+memorandum \citep[Table~1]{USAmemo}, whose numbers match the banks' public filings where available
+\citep{CStrading,Nomura,MS1Q21,DB1Q21}, the three signatories reported losses of $5{,}325$, $2{,}308$ and $860$
+million dollars, while among the three banks that declined, Morgan Stanley lost $911$ million and the other two do
+not appear on the nine-row loss table (whose entries sum to $9{,}899$ million, printed as a total of $9{,}859$
+million).
+
+The strategic incentives in this episode agree in direction with the results of Section~\ref{sec:coordination}:
+unanimous participation in a binding standstill is not an equilibrium (Corollary~\ref{cor:participation}),
+unilateral defection remains profitable under a sell-only collateral liquidation
+(Proposition~\ref{prop:sellstandstill}), and once two or more of six equal holders stay out, signatories pay more
+than in an open race (Theorem~\ref{thm:unravel}). Proposition~\ref{prop:whosigns} also predicts that the smaller
+holders are the ones who prefer not to sign. We do not test this prediction: the losses above depend on when each
+bank sold as well as on how much it held. By contrast, transient
+price impact alone cannot explain the dollar scale of the loss dispersion: in Table~\ref{tab:standstill} at $N=6$,
+$K=3$ and $\gamma=0.42$, a committed trader's cost is only $15\%$ above a defector's, far smaller than a gap of
+billions of dollars. Most of the realized losses came from persistent price declines: between the closes of 22 and
+26~March, eight Archegos holdings (ViacomCBS, Discovery, Baidu, Tencent Music, Vipshop, Farfetch, GSX Techedu
+and iQIYI; Yahoo Finance daily closes) fell by $18$ to $53\%$ and had not recovered a month later. To the extent
+that those declines represented permanent impact of the liquidations themselves, they correspond to a positive
+constant component in $G$, under which the $K=3$ cost multiples rise to $2.25$ for signatories versus $1.31$ for
+outsiders. Alternatively, if prices fell once Archegos's own manipulative buying ceased, as prosecutors argued
+\citep{USAmemo}, the drop is a fall of the unaffected price, which our martingale assumption excludes.
+Our setup also omits negotiated block sales at a discount, mid-course revisions of the sales over a multi-week
+unwind \citep[pp.~127--128]{CSreport}, and cross-bank differences in position size. We
+therefore view the episode as an institutional illustration of standstill instability and of the adverse costs
+borne by committed sellers, rather than as an empirical estimate of the price of anarchy.
+
+\section{The singular game as a limit}\label{sec:robust}
+
+Both a kernel that diverges at the origin and strategies with singular densities are continuous-time
+idealizations: empirical impact kernels are finite at short lags, and rapid trading incurs temporary execution
+costs. In this section we show that the singular game arises as the limit of regularized games as the short-lag
+cutoff and quadratic trading-rate penalty vanish.
+
+For $\delta\ge0$ let $G_\delta(t)=G(t+\delta)$; for $\delta>0$ this kernel is bounded, convex and
+nonincreasing. In the \emph{regularized game} with parameters $\varepsilon>0$ and $\delta\ge0$, strategies are
+absolutely continuous with trading rates $u_i\in L^2(I)$, the kernel is $G_\delta$, and trader $i$ pays in
+addition $\tfrac\varepsilon2\int_0^Tu_i(t)^2\,\dd t$. Let $\cA_\delta$ and $\cE_\delta$ denote the forms defined
+with $G_\delta$. As in Section~\ref{sec:foc}, the first-order conditions lead to the equations
+\begin{equation}\label{eq:regmode}
+  \varepsilon f+\theta\,\Lp_\delta f+\Lf_\delta f=c\quad\text{on }I,\qquad \int_0^Tf(t)\,\dd t=1 ,
+\end{equation}
+for $\theta=N$ and $\theta=0$, which are Fredholm equations of the second kind.
+
+\begin{theorem}\label{thm:regular}
+Let $G$ satisfy Assumption~\ref{ass:G}, $\varepsilon>0$, $\delta\ge0$ and $\theta\ge0$.
+\begin{enumerate}
+\item Equation~\eqref{eq:regmode} has a unique solution $f=f^{\varepsilon,\delta}_\theta\in L^2(I)$, with
+constant $c=c^{\varepsilon,\delta}_\theta$. The solution is continuous and nonnegative. The regularized game
+has the unique Nash equilibrium $u_i=\xbar\,f^{\varepsilon,\delta}_N+(x_i-\xbar)\,f^{\varepsilon,\delta}_0$.
+\item As $(\varepsilon,\delta)\to(0,0)$ in any manner,
+\[
+  f^{\varepsilon,\delta}_\theta(t)\,\dd t\to m_\theta\ \text{weakly},\qquad
+  \sup_{t\in I}\Bigl|\int_0^tf^{\varepsilon,\delta}_\theta-m_\theta([0,t])\Bigr|\to0,\qquad
+  c^{\varepsilon,\delta}_\theta\to c_\theta ,
+\]
+and the regularizing cost vanishes: $\varepsilon\int_0^T\bigl(f^{\varepsilon,\delta}_\theta\bigr)^2\,\dd t\to0$. The
+equilibrium cost of every trader in the regularized game, the regularizing cost included, converges to her
+cost~\eqref{eq:twoprice} in the singular game.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/regularization.pdf}
+\caption{(a) Trading rate of the crowd schedule for $N=6$ in regularized games: the singular kernel
+$t^{-0.42}$ with rate cost $\varepsilon$ ($\delta=0$), and the bounded kernel $(t+\delta)^{-0.42}$ with
+$\delta=\varepsilon=10^{-3}$, on logarithmic axes for $10^{-5}\le t/T\le0.5$. The dotted line is the singular
+schedule. With the bounded
+kernel, the mass that the singular schedule spreads as $t^{p-1}$ concentrates in an initial boundary layer of
+width $O(\delta)$. (b) The regularizing cost
+$\varepsilon\int f^2$ as a function of $\varepsilon$ for the power kernel, where it vanishes with
+$\varepsilon$, and for the exponential kernel $e^{-t}$, $T=1$, where it converges to a positive constant.}
+\label{fig:regular}
+\end{figure}
+
+The proof is given in Appendix~\ref{app:B}. Existence and uniqueness of a Nash equilibrium under transient impact
+with a quadratic trading-rate penalty go back to \citet{Strehle}, who solves the exponential-kernel case. To
+establish nonnegativity of $f^{\varepsilon,\delta}_N$ and $f^{\varepsilon,\delta}_0$ in part~(i), we apply the
+convexity argument of Theorem~\ref{thm:family} across gaps of the support to show that the solution of the
+variational inequality over nonnegative densities satisfies~\eqref{eq:regmode} everywhere. Part~(ii) implies that
+a short-lag cutoff in empirical propagators has negligible effect when the cutoff and temporary rate cost are
+small: the shifted power law $(\ell_0+\ell)^{-\beta}$ estimated by \citet{BGPW}, with a cutoff $\ell_0$ of some
+tens of trades, has the form $G_\delta$, so its cumulative equilibrium schedules stay uniformly close to those of
+the singular game. The trading rate itself differs near the ends of the window: $f^{\varepsilon,\delta}_\theta$ is
+bounded, and in the example of Figure~\ref{fig:regular}(a) a layer near $t=0$ carries the mass that the singular
+schedule spreads like $t^{p-1}$.
+
+Because our proof of part~(ii) relies on nonnegativity of $f^{\varepsilon,\delta}_\theta$, it requires the
+truncated kernel itself to be convex, which does not hold for every empirical specification. The fit
+$(\ell_0^2+\ell^2)^{-\beta/2}$ of \citet{BKP} becomes concave at lags below $\ell_0/\sqrt{1+\beta}$; since this
+kernel is a positive mixture of Gaussians, it remains positive definite and admits a unique equilibrium in the
+regularized game, but the equilibrium trading rates need not be nonnegative and convergence to the singular limit
+remains open.
+
+Finally, the convergence $\varepsilon\int\bigl(f^{\varepsilon,\delta}_\theta\bigr)^2\to0$ in part~(ii)
+distinguishes singular from bounded kernels. For an exponential kernel, \citet{CN1} show that the integrated rate
+penalty converges to a positive limit as $\varepsilon\to0$, equal to the block-trade cost needed for equilibrium
+existence in the unregularized game; \citet{NP} identify the corresponding high-frequency limit as $(N-1)/2$ times
+the squared initial block plus $1/2$ times the squared terminal block. In Campbell and Nutz's equilibrium, the
+initial block comes entirely from the common inventory and the terminal blocks from individual deviations, in
+agreement with the point masses of $m_N$ at $0$ and of $m_0$ at $T$ for bounded $G$ (Remark~\ref{rem:why}). When
+$G(0+)=\infty$, both point masses vanish and no block penalty arises in the limit; Figure~\ref{fig:regular}(b)
+compares the two behaviors.
+
+\section{Conclusion}\label{sec:conclusion}
+
+When the price-impact kernel is convex with an integrable singularity at lag zero, the continuous-time execution
+game admits a unique Nash equilibrium without auxiliary block-trade or trading-rate penalties: point masses carry
+infinite energy, so traders cannot preempt one another by trading at the same instant. Every equilibrium schedule is a linear combination of two members of a one-parameter family
+$(m_\theta)$ indexed by the weight $\theta$ on past order flow. We construct this family for general convex
+kernels by a variational argument that requires neither sectoriality nor a maximum principle; time reversal and a
+bilinear Gram identity express all equilibrium costs through the constants $c_\theta$, while under condition~(H) a
+dual problem with kernel $-W$ yields monotonicity of the expected price path and stochastic ordering of
+$(m_\theta)$. In equilibrium, the average inventory $\xbar$ is liquidated along $m_N$ at unit cost $\kappa_NX$ and
+deviations $x_i-\xbar$ along $m_0$ at the higher unit cost $c_0X$. For every kernel in our class, the price of
+anarchy is at most $2N/(N+1)$, and the first trader to leave a cooperative standstill gains at the expense of
+those who remain committed.
+
+Once the decay kernel $G$ is specified, the two-price formula~\eqref{eq:twoprice} yields a direct cross-sectional
+prediction: within a crowded liquidation of aggregate size $X\ne0$, participant shortfalls vary affinely with
+initial inventory $x_i$ at slope $c_0X$ and become negative when $x_i/\xbar<1-\kappa_N/c_0$. This affine
+relationship can be tested in institutional metaorder datasets of the kind used to estimate co-impact
+\citep{BucciCo}; unlike the comparison with a single episode in Section~\ref{sec:archegos}, such a test would
+measure the cost of the race itself. A second prediction concerns intraday volume
+profiles. Whereas net order flow always follows $m_N$, \eqref{eq:gross} shows that when participant trades nearly
+offset one another, as in an index rebalancing, gross volume approaches the residual schedule $m_0$, which for a
+power kernel places the fraction $0.1^\gamma$ ($38\%$ at $\gamma=0.42$) of trading into the final tenth of the
+window. Trading volume should therefore shift toward the close as the ratio of net to gross order imbalance
+decreases.
+
+Several questions remain open. First, our analysis is restricted to open-loop strategies fixed at $t=0$; a natural
+extension is the closed-loop game in which participants condition dynamically on observed prices or rival order
+flow \citep[cf.][]{MMN}, particularly under private inventories where prices reveal positions over time beyond
+the static equilibrium of Remark~\ref{rem:private}. Second, it remains open to characterize the exact class of
+kernels under
+Assumption~\ref{ass:G} for which expected price paths are monotone and $(m_\theta)$ is ordered in $\theta$,
+between the sufficient condition~(H) and the counterexample of Proposition~\ref{prop:outside}. Finally, empirical
+metaorder impact is concave in order size \citep{MLKB,BucciCo}, so the linear propagator used here, as in
+\citet{GSS} and \citet{CN1,CN2}, is a first-order approximation; crowded execution under concave transient impact
+is left for future work.
+
+\section*{Acknowledgments}
+\noindent\textbf{Funding:} The author received no external funding for this research.
+
+\noindent\textbf{Use of AI Tools:} During the preparation of this work, the author used a generative AI assistant (Claude Code) strictly as an auxiliary tool for language editing, coding and debugging of the numerical experiments, preliminary literature discovery, and routine algebraic checks. All conceptual development, mathematical proofs, numerical analyses, and cited references were independently produced or verified by the author, who assumes full responsibility for the content of the manuscript.
+
+\section*{Conflict of interest statement}
+The author declares no conflicts of interest.
+
+\section*{Data availability statement}
+The facts about the Archegos liquidation are taken from public documents: the Special Committee report
+\citep{CSreport}, the sentencing memorandum \citep{USAmemo}, and the releases and transcripts of the banks
+\citep{CStrading,Nomura,MS1Q21,DB1Q21}. Daily closing prices were retrieved from Yahoo Finance, directly or through
+archived copies for securities that have since been delisted or renamed; the price series are not redistributed,
+and the repository below lists the source of each one. The Python scripts that solve the discretized games, verify
+the closed forms, and produce all tables and figures are publicly available at
+\url{https://github.com/130U/RESEARCH-Crowded-Execution-under-Singular-Price-Impact}.
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem[{Abi Jaber \citeand{} Neuman}(2025)]{AJN}
+Abi Jaber, E., \& Neuman, E. (2025). Optimal liquidation with signals: The general propagator case.
+\emph{Mathematical Finance}, \emph{35}, 841--866. \doi{10.1111/mafi.12465}
+
+\bibitem[{Abi Jaber et~al.}(2023){Abi Jaber, Neuman, \citeand{} Vo\ss}]{AJNV}
+Abi Jaber, E., Neuman, E., \& Vo\ss, M. (2023). \emph{Equilibrium in functional stochastic games with mean-field
+interaction}. Preprint, \arxiv{2306.05433}.
+
+\bibitem[{Alfonsi et~al.}(2012){Alfonsi, Schied, \citeand{} Slynko}]{ASS}
+Alfonsi, A., Schied, A., \& Slynko, A. (2012). Order book resilience, price manipulation, and the positive
+portfolio problem. \emph{SIAM Journal on Financial Mathematics}, \emph{3}, 511--533. \doi{10.1137/110822098}
+
+\bibitem[{Bouchaud et~al.}(2004){Bouchaud, Gefen, Potters, \citeand{} Wyart}]{BGPW}
+Bouchaud, J.-P., Gefen, Y., Potters, M., \& Wyart, M. (2004). Fluctuations and response in financial markets:
+The subtle nature of `random' price changes. \emph{Quantitative Finance}, \emph{4}, 176--190.
+\doi{10.1080/14697680400000022}
+
+\bibitem[{Bouchaud et~al.}(2006){Bouchaud, Kockelkoren, \citeand{} Potters}]{BKP}
+Bouchaud, J.-P., Kockelkoren, J., \& Potters, M. (2006). Random walks, liquidity molasses and critical response
+in financial markets. \emph{Quantitative Finance}, \emph{6}, 115--123. \doi{10.1080/14697680500397623}
+
+\bibitem[{Brunnermeier \citeand{} Pedersen}(2005)]{BP}
+Brunnermeier, M. K., \& Pedersen, L. H. (2005). Predatory trading. \emph{The Journal of Finance}, \emph{60},
+1825--1863. \doi{10.1111/j.1540-6261.2005.00781.x}
+
+\bibitem[{Bucci et~al.}(2020)]{BucciCo}
+Bucci, F., Mastromatteo, I., Eisler, Z., Lillo, F., Bouchaud, J.-P., \& Lehalle, C.-A. (2020). Co-impact:
+Crowding effects in institutional trading activity. \emph{Quantitative Finance}, \emph{20}, 193--205.
+\doi{10.1080/14697688.2019.1660398}
+
+\bibitem[{Buldyrev et~al.}(2001)]{Buldyrev}
+Buldyrev, S. V., Havlin, S., Kazakov, A. Ya., da Luz, M. G. E., Raposo, E. P., Stanley, H. E., \& Viswanathan,
+G. M. (2001). Average time spent by L\'evy flights and walks on an interval with absorbing boundaries.
+\emph{Physical Review E}, \emph{64}, 041108. \doi{10.1103/PhysRevE.64.041108}
+
+\bibitem[{Campbell \citeand{} Nutz}(2026a)]{CN1}
+Campbell, S., \& Nutz, M. (2026a). Optimal execution among $N$ traders with transient price impact.
+\emph{Mathematical Finance}. Advance online publication. \doi{10.1111/mafi.70037}
+
+\bibitem[{Campbell \citeand{} Nutz}(2026b)]{CN2}
+Campbell, S., \& Nutz, M. (2026b). Randomization in optimal execution games. \emph{SIAM Journal on Financial
+Mathematics}, \emph{17}, 1419--1449. \doi{10.1137/25M1741108}
+
+\bibitem[{Cardaliaguet \citeand{} Lehalle}(2018)]{CL}
+Cardaliaguet, P., \& Lehalle, C.-A. (2018). Mean field game of controls and an application to trade crowding.
+\emph{Mathematics and Financial Economics}, \emph{12}, 335--363. \doi{10.1007/s11579-017-0206-z}
+
+\bibitem[{Carlin et~al.}(2007){Carlin, Lobo, \citeand{} Viswanathan}]{CLV}
+Carlin, B. I., Lobo, M. S., \& Viswanathan, S. (2007). Episodic liquidity crises: Cooperative and predatory
+trading. \emph{The Journal of Finance}, \emph{62}, 2235--2274. \doi{10.1111/j.1540-6261.2007.01274.x}
+
+\bibitem[{Casgrain \citeand{} Jaimungal}(2020)]{CJ}
+Casgrain, P., \& Jaimungal, S. (2020). Mean-field games with differing beliefs for algorithmic trading.
+\emph{Mathematical Finance}, \emph{30}, 995--1034. \doi{10.1111/mafi.12237}
+
+\bibitem[{Credit Suisse Group AG}(2021)]{CStrading}
+Credit Suisse Group AG. (2021). \emph{Trading update} [Media release]. Zurich, 6 April 2021.
+
+\bibitem[{Credit Suisse Group Special Committee}(2021)]{CSreport}
+Credit Suisse Group Special Committee of the Board of Directors. (2021). \emph{Report on Archegos Capital
+Management}. Prepared by Paul, Weiss, Rifkind, Wharton \& Garrison LLP, 29 July 2021.
+
+\bibitem[{d'Aspremont et~al.}(1983){d'Aspremont, Jacquemin, Gabszewicz, \citeand{} Weymark}]{dAJGW}
+d'Aspremont, C., Jacquemin, A., Gabszewicz, J. J., \& Weymark, J. A. (1983). On the stability of collusive price
+leadership. \emph{The Canadian Journal of Economics}, \emph{16}, 17--25. \doi{10.2307/134972}
+
+\bibitem[{Deutsche Bank AG}(2021)]{DB1Q21}
+Deutsche Bank AG. (2021). \emph{Q1 2021 results, analyst call transcript}. Frankfurt, 28 April 2021.
+
+\bibitem[{Fu et~al.}(2022){Fu, Horst, \citeand{} Xia}]{FHX}
+Fu, G., Horst, U., \& Xia, X. (2022). Portfolio liquidation games with self-exciting order flow.
+\emph{Mathematical Finance}, \emph{32}, 1020--1065. \doi{10.1111/mafi.12359}
+
+\bibitem[{Gatheral}(2010)]{Gatheral}
+Gatheral, J. (2010). No-dynamic-arbitrage and market impact. \emph{Quantitative Finance}, \emph{10}, 749--759.
+\doi{10.1080/14697680903373692}
+
+\bibitem[{Gatheral et~al.}(2012){Gatheral, Schied, \citeand{} Slynko}]{GSS}
+Gatheral, J., Schied, A., \& Slynko, A. (2012). Transient linear price impact and Fredholm integral equations.
+\emph{Mathematical Finance}, \emph{22}, 445--474. \doi{10.1111/j.1467-9965.2011.00478.x}
+
+\bibitem[{Hanyga}(2020)]{Hanyga}
+Hanyga, A. (2020). A comment on a controversial issue: A generalized fractional derivative cannot have a regular
+kernel. \emph{Fractional Calculus and Applied Analysis}, \emph{23}, 211--223. \doi{10.1515/fca-2020-0008}
+
+\bibitem[{Hartman \citeand{} Stampacchia}(1966)]{HS}
+Hartman, P., \& Stampacchia, G. (1966). On some non-linear elliptic differential-functional equations.
+\emph{Acta Mathematica}, \emph{115}, 271--310. \doi{10.1007/BF02392210}
+
+\bibitem[{Hawkes}(1975)]{Hawkes}
+Hawkes, J. (1975). On the potential theory of subordinators. \emph{Zeitschrift f\"ur Wahrscheinlichkeitstheorie
+und verwandte Gebiete}, \emph{33}, 113--132. \doi{10.1007/BF00538352}
+
+\bibitem[{Jusselin \citeand{} Rosenbaum}(2020)]{JR}
+Jusselin, P., \& Rosenbaum, M. (2020). No-arbitrage implies power-law market impact and rough volatility.
+\emph{Mathematical Finance}, \emph{30}, 1309--1336. \doi{10.1111/mafi.12254}
+
+\bibitem[{Khandani \citeand{} Lo}(2007)]{KL2007}
+Khandani, A. E., \& Lo, A. W. (2007). \emph{What happened to the quants in August 2007?} Working paper, MIT Sloan
+School of Management, 20 September 2007.
+
+\bibitem[{Khandani \citeand{} Lo}(2011)]{KL}
+Khandani, A. E., \& Lo, A. W. (2011). What happened to the quants in August 2007? Evidence from factors and
+transactions data. \emph{Journal of Financial Markets}, \emph{14}, 1--46. \doi{10.1016/j.finmar.2010.07.005}
+
+\bibitem[{Kinderlehrer \citeand{} Stampacchia}(1980)]{KS}
+Kinderlehrer, D., \& Stampacchia, G. (1980). \emph{An introduction to variational inequalities and their
+applications}. New York, NY: Academic Press.
+
+\bibitem[{Koutsoupias \citeand{} Papadimitriou}(2009)]{KP}
+Koutsoupias, E., \& Papadimitriou, C. (2009). Worst-case equilibria. \emph{Computer Science Review}, \emph{3},
+65--69. \doi{10.1016/j.cosrev.2009.04.003}
+
+\bibitem[{Kyprianou et~al.}(2014){Kyprianou, Pardo, \citeand{} Watson}]{KPW}
+Kyprianou, A. E., Pardo, J. C., \& Watson, A. R. (2014). Hitting distributions of $\alpha$-stable processes via
+path censoring and self-similarity. \emph{The Annals of Probability}, \emph{42}, 398--430.
+\doi{10.1214/12-AOP790}
+
+\bibitem[{Landkof}(1972)]{Landkof}
+Landkof, N. S. (1972). \emph{Foundations of modern potential theory}. Berlin: Springer.
+
+\bibitem[{Lieb \citeand{} Loss}(2001)]{LL}
+Lieb, E. H., \& Loss, M. (2001). \emph{Analysis} (2nd ed.). Providence, RI: American Mathematical Society.
+
+\bibitem[{Lorenz \citeand{} Schied}(2013)]{LorenzSchied}
+Lorenz, C., \& Schied, A. (2013). Drift dependence of optimal trade execution strategies under transient price
+impact. \emph{Finance and Stochastics}, \emph{17}, 743--770. \doi{10.1007/s00780-013-0211-x}
+
+\bibitem[{Luo \citeand{} Schied}(2019)]{LS}
+Luo, X., \& Schied, A. (2019). Nash equilibrium for risk-averse investors in a market impact game with transient
+price impact. \emph{Market Microstructure and Liquidity}, \emph{5}, 2050001. \doi{10.1142/S238262662050001X}
+
+\bibitem[{Maitrier et~al.}(2026){Maitrier, Loeper, Kanazawa, \citeand{} Bouchaud}]{MLKB}
+Maitrier, G., Loeper, G., Kanazawa, K., \& Bouchaud, J.-P. (2026). The `double' square-root law: Evidence for
+the mechanical origin of market impact using Tokyo Stock Exchange data. \emph{Quantitative Finance}, \emph{26},
+491--503. \doi{10.1080/14697688.2026.2615106}
+
+\bibitem[{Micheli et~al.}(2023){Micheli, Muhle-Karbe, \citeand{} Neuman}]{MMN}
+Micheli, A., Muhle-Karbe, J., \& Neuman, E. (2023). Closed-loop Nash competition for liquidity.
+\emph{Mathematical Finance}, \emph{33}, 1082--1118. \doi{10.1111/mafi.12409}
+
+\bibitem[{Morgan Stanley}(2021)]{MS1Q21}
+Morgan Stanley. (2021). \emph{First quarter 2021 earnings release}. New York, 16 April 2021.
+
+\bibitem[{Neuman \citeand{} Vo\ss}(2023)]{NV}
+Neuman, E., \& Vo\ss, M. (2023). Trading with the crowd. \emph{Mathematical Finance}, \emph{33}, 548--617.
+\doi{10.1111/mafi.12390}
+
+\bibitem[{Nomura Holdings}(2021)]{Nomura}
+Nomura Holdings, Inc. (2021). \emph{Possible loss arising from business activities} [News release]. Tokyo,
+29 March 2021.
+
+\bibitem[{Nutz \citeand{} Prosperi}(2025)]{NP}
+Nutz, M., \& Prosperi, A. (2025). \emph{High-frequency analysis of a trading game with transient price impact}.
+Preprint, \arxiv{2512.11765}.
+
+\bibitem[{Obizhaeva \citeand{} Wang}(2013)]{OW}
+Obizhaeva, A. A., \& Wang, J. (2013). Optimal trading strategy and supply/demand dynamics. \emph{Journal of
+Financial Markets}, \emph{16}, 1--32. \doi{10.1016/j.finmar.2012.09.001}
+
+\bibitem[{Predoiu et~al.}(2011){Predoiu, Shaikhet, \citeand{} Shreve}]{PSS}
+Predoiu, S., Shaikhet, G., \& Shreve, S. (2011). Optimal execution in a general one-sided limit-order book.
+\emph{SIAM Journal on Financial Mathematics}, \emph{2}, 183--212. \doi{10.1137/10078534X}
+
+\bibitem[{Profeta \citeand{} Simon}(2016)]{PS}
+Profeta, C., \& Simon, T. (2016). On the harmonic measure of stable processes. In C. Donati-Martin, A. Lejay,
+\& A. Rouault (Eds.), \emph{S\'eminaire de Probabilit\'es XLVIII} (Lecture Notes in Mathematics, Vol.~2168,
+pp.~325--345). Cham: Springer.
+\href{https://doi.org/10.1007/978-3-319-44465-9_12}{doi:10.1007/978-3-319-44465-9\_12}
+
+\bibitem[{Rogozin}(1973)]{Rogozin}
+Rogozin, B. A. (1973). The distribution of the first hit for stable and asymptotically stable walks on an
+interval. \emph{Theory of Probability and Its Applications}, \emph{17}, 332--338. \doi{10.1137/1117035}
+
+\bibitem[{Samko et~al.}(1993){Samko, Kilbas, \citeand{} Marichev}]{SKM}
+Samko, S. G., Kilbas, A. A., \& Marichev, O. I. (1993). \emph{Fractional integrals and derivatives: Theory and
+applications}. Yverdon: Gordon and Breach.
+
+\bibitem[{Schied et~al.}(2017){Schied, Strehle, \citeand{} Zhang}]{SSZ}
+Schied, A., Strehle, E., \& Zhang, T. (2017). High-frequency limit of Nash equilibria in a market impact game
+with transient price impact. \emph{SIAM Journal on Financial Mathematics}, \emph{8}, 589--634.
+\doi{10.1137/16M107030X}
+
+\bibitem[{Schied \citeand{} Zhang}(2019)]{SZ}
+Schied, A., \& Zhang, T. (2019). A market impact game under transient price impact. \emph{Mathematics of
+Operations Research}, \emph{44}, 102--121. \doi{10.1287/moor.2017.0916}
+
+\bibitem[{Sch\"oneborn \citeand{} Schied}(2007)]{SS}
+Sch\"oneborn, T., \& Schied, A. (2007). \emph{Liquidation in the face of adversity: Stealth vs.\ sunshine
+trading, predatory trading vs.\ liquidity provision} (MPRA Paper No.~5548). Munich Personal RePEc Archive,
+November 2007.
+
+\bibitem[{Song \citeand{} Vondra\v{c}ek}(2010)]{SV}
+Song, R., \& Vondra\v{c}ek, Z. (2010). Some remarks on special subordinators. \emph{Rocky Mountain Journal of
+Mathematics}, \emph{40}, 321--337. \doi{10.1216/RMJ-2010-40-1-321}
+
+\bibitem[{Strehle}(2017)]{Strehle}
+Strehle, E. (2017). Optimal execution in a multiplayer model of transient price impact. \emph{Market
+Microstructure and Liquidity}, \emph{3}, 1850007. \doi{10.1142/S2382626618500077}
+
+\bibitem[{United States District Court}(2024)]{USAmemo}
+United States District Court for the Southern District of New York. (2024). \emph{United States v.\ Hwang},
+No.~1:22-cr-00240-AKH, Sentencing memorandum of the United States, Document 340, filed 15 November 2024.
+
+\end{thebibliography}
+
+\clearpage
+\appendix
+
+\section{Energy, the directed form, and existence}\label{app:A}
+
+Throughout this appendix $G$ satisfies Assumption~\ref{ass:G}, and $G(0)=+\infty$ in all double integrals.
+
+\subsection{A representation of the kernel}
+
+Let $g_\infty=\lim_{t\to\infty}G(t)\ge0$ and let $\sigma$ be the Stieltjes measure of the right derivative of
+$G$ on $(0,\infty)$. It is a nonnegative measure because $G$ is convex, and it is not zero because $G$ is not
+constant. Since $G$ is convex, nonincreasing and bounded below, its right derivative increases to zero at
+infinity, so that $-G'_+(u)=\sigma((u,\infty))$ and
+\begin{equation}\label{eq:tent}
+  G(t)=g_\infty+\int_t^\infty\sigma((u,\infty))\,\dd u=g_\infty+\int_{(0,\infty)}(r-t)_+\,\sigma(\dd r),\qquad t>0 .
+\end{equation}
+A convex decreasing kernel is thus a mixture of the tent functions $t\mapsto(r-t)_+$ and a constant. The tent
+function is a convolution square,
+$(r-|t-s|)_+=\int_{\R}\ind_{[0,r]}(z-s)\,\ind_{[0,r]}(z-t)\,\dd z$. Hence, for nonnegative measures $\mu,\nu$ on
+$I$ without atoms, by Tonelli's theorem,
+\begin{equation}\label{eq:energy}
+  \cE(\mu,\nu)=g_\infty\,\mu(I)\,\nu(I)+\int_{(0,\infty)}\sigma(\dd r)\int_{\R}\mu\bigl([z-r,z]\bigr)\,\nu\bigl([z-r,z]\bigr)\,\dd z ,
+\end{equation}
+both sides being finite or infinite together. By the Cauchy--Schwarz inequality in the variables $(r,z)$,
+$\cE(\mu,\nu)\le\cE(\mu)^{1/2}\cE(\nu)^{1/2}$ for such measures. It follows that $\cM$ is a vector space, that
+$\cE(|\mu|,|\nu|)<\infty$ for $\mu,\nu\in\cM$, and that~\eqref{eq:energy} holds for all $\mu,\nu\in\cM$ by
+bilinearity. Because $G(0)=\infty$, any measure with an atom has infinite energy, so elements of $\cM$ have no
+atoms.
+
+\begin{lemma}\label{lem:energy}
+\begin{enumerate}
+\item $\cE$ is a symmetric bilinear form on $\cM$ with $\cE(\mu)\ge0$, and $\cE(\mu)=0$ only for $\mu=0$.
+\item For $\delta>0$ let $H_\delta(t)=\int_{(0,\delta)}(r-t)_+\,\sigma(\dd r)$ and let $\cE_{H_\delta}$ be the form
+defined with $H_\delta$ in place of $G$. Then $G-H_\delta$ extends to a bounded continuous function on
+$[0,\infty)$, the form $\cE_{H_\delta}$ is positive semidefinite on $\cM$, and $\cE_{H_\delta}(\nu)\downarrow0$ as
+$\delta\downarrow0$ for every nonnegative $\nu\in\cM$.
+\item If $\rho$ is a probability density on $\R$ and $\nu\in\cM$ is nonnegative, then
+$\cE_{H_\delta}(\nu*\rho)\le\cE_{H_\delta}(\nu)$, the energy of $\nu*\rho$ being computed on $\R$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Nonnegativity is immediate from~\eqref{eq:energy}. If $\cE(\mu)=0$, then for $\sigma$-almost every $r$ the
+function $z\mapsto\mu([z-r,z])$, which is the convolution of the finite measure $\mu$ with $\ind_{[0,r]}$ and
+belongs to $L^1(\R)$, vanishes almost everywhere. Its Fourier transform is the product of $\hat\mu$ and the
+transform of $\ind_{[0,r]}$, which has isolated zeros; since $\hat\mu$ is continuous, $\hat\mu=0$.
+
+(ii) We have $G-H_\delta=g_\infty+\int_{[\delta,\infty)}(r-t)_+\,\sigma(\dd r)$, which is continuous and bounded by
+$g_\infty+\int_{[\delta,\infty)}r\,\sigma(\dd r)$, and this is finite because
+$G(\delta/2)\ge\int_{[\delta,\infty)}(r-\delta/2)\,\sigma(\dd r)\ge\tfrac12\int_{[\delta,\infty)}r\,\sigma(\dd r)$.
+Positivity is as in~(i). Finally $0\le H_\delta\le G$, $H_\delta(t)=0$ for $t\ge\delta$, and the diagonal is a
+null set for $\nu\otimes\nu$; the last claim follows by dominated convergence.
+
+(iii) By~\eqref{eq:energy} for the kernel $H_\delta$, the energy $\cE_{H_\delta}(\nu)$ is the integral over
+$r\in(0,\delta)$ of $\|\ind_{[0,r]}*\nu\|_{L^2(\R)}^2$, and convolution with $\rho$ is a contraction of
+$L^2(\R)$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:forms}]
+The first statement is Lemma~\ref{lem:energy}(i). For $\mu,\nu\in\cM$,
+$\iint_{\{s<t\}}G(t-s)\,|\mu|(\dd s)\,|\nu|(\dd t)\le\cE(|\mu|,|\nu|)<\infty$, so $\cA(\mu,\nu)$ converges
+absolutely. The sum $\cA(\mu,\nu)+\cA(\nu,\mu)$ is the integral of $G(|t-s|)$ over the complement of the
+diagonal, and the diagonal is a null set for $\mu\otimes\nu$ because $\mu$ has no atoms. This
+gives~\eqref{eq:AE}.
+\end{proof}
+
+By Tonelli's theorem, $\int(\Lp|\mu|)\,\dd|\nu|\le\cE(|\mu|,|\nu|)$, so for $\mu\in\cM$ the potentials $\Lp\mu$
+and $\Lf\mu$ are defined and finite quasi-everywhere, and $\cA(\mu,\nu)=\int(\Lp\mu)\,\dd\nu=\int(\Lf\nu)\,\dd\mu$.
+
+\subsection{Approximation of test measures}
+
+Our equilibrium equations require testing against every measure in $\cM$; the next lemma shows that it suffices to
+test against measures with continuous densities.
+
+\begin{lemma}\label{lem:approx}
+Let $u\in\cM$ be nonnegative, let $\nu\in\cM$ be nonnegative with support in $[\eta,T-\eta]$ for some
+$\eta>0$, and let $\nu_\epsilon=\nu*\rho_\epsilon$, where $\rho_\epsilon$ is a continuous probability density
+supported in $(-\epsilon,\epsilon)$, $\epsilon<\eta$. Then, as $\epsilon\to0$,
+\[
+  \cA(u,\nu_\epsilon)\to\cA(u,\nu),\qquad\cA(\nu_\epsilon,u)\to\cA(\nu,u).
+\]
+Consequently, if $\theta\ge0$, $c\in\R$, and $\theta\cA(u,\nu)+\cA(\nu,u)\ge c\,\nu(I)$ for every $\nu$ with a
+continuous density, then the same inequality holds for every nonnegative $\nu\in\cM$; and likewise with
+equality, for every $\nu\in\cM$.
+\end{lemma}
+
+\begin{proof}
+Split $G=(G-H_\delta)+H_\delta$. The function $(s,t)\mapsto(G-H_\delta)(t-s)\,\ind_{\{s<t\}}$ is bounded, and
+continuous off the diagonal, which is a null set for $u\otimes\nu$; since $u\otimes\nu_\epsilon\to u\otimes\nu$
+weakly, its integrals converge. The contribution of $H_\delta$ to $\cA(u,\nu_\epsilon)$ is at most
+\[
+  \cE_{H_\delta}(u,\nu_\epsilon)\le\cE_{H_\delta}(u)^{1/2}\,\cE_{H_\delta}(\nu_\epsilon)^{1/2}
+  \le\cE_{H_\delta}(u)^{1/2}\,\cE_{H_\delta}(\nu)^{1/2}
+\]
+by Lemma~\ref{lem:energy}(ii),(iii), uniformly in $\epsilon$, and the same bound holds for $\nu$ itself.
+Letting first $\epsilon\to0$ and then $\delta\to0$ proves the first limit; the second is the same.
+
+Suppose the inequality holds for test measures with continuous densities. The measure $\nu_\epsilon$ has a
+continuous density supported in $I$ and total mass $\nu(I)$, so the inequality passes to $\nu$ as $\epsilon\to0$. A general
+nonnegative $\nu\in\cM$ is the increasing limit of its restrictions to $[\eta,T-\eta]$ as $\eta\downarrow0$,
+since the endpoints carry no mass, and monotone convergence applies. For the case of equality, apply the
+result to both inequalities and use the Jordan decomposition.
+\end{proof}
+
+\subsection{The scalar problem}
+
+For $\theta\ge0$ let
+\[
+  \mathcal B(\mu,\nu)=\theta\,\cA(\mu,\nu)+\cA(\nu,\mu),\qquad\text{so that }\ \mathcal B(\mu,\mu)=\tfrac{1+\theta}2\,\cE(\mu),
+\]
+and for a nonnegative $u\in\cM$ let
+\[
+  U^u(t)=\theta\,(\Lp u)(t)+(\Lf u)(t),\qquad\text{so that }\ \mathcal B(u,\nu)=\int U^u\,\dd\nu .
+\]
+
+\begin{proposition}\label{prop:scalar}
+Let $\theta\ge0$. There is a unique $u\in\cM$ with $u(I)=1$ for which there is a constant $c$
+with
+\begin{equation}\label{eq:scalar}
+  \mathcal B(u,\nu)=c\,\nu(I)\qquad\text{for all }\nu\in\cM .
+\end{equation}
+The measure $u$ is nonnegative, its support is $I$, $c=\mathcal B(u,u)>0$, and $U^u=c$ quasi-everywhere on
+$I$.
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: a variational inequality in finite dimension.} Divide $I$ into $k$ cells of equal length and
+let $S_k$ be the set of probability measures with a density that is constant on each cell. On the linear span
+of $S_k$ the form $\mathcal B$ is finite, because $G$ is integrable at the origin. The set $S_k$ is convex and
+compact, so by the theorem of \citet{HS} there is $u_k\in S_k$ with
+$\mathcal B(u_k,v-u_k)\ge0$ for all $v\in S_k$, that is,
+\begin{equation}\label{eq:vi}
+  \mathcal B(u_k,v)\ge c_k:=\mathcal B(u_k,u_k)\qquad\text{for all }v\in S_k .
+\end{equation}
+Taking for $v$ the uniform distribution on $I$, whose potentials are bounded by $T^{-1}\int_0^TG$, we get
+$c_k\le(1+\theta)\,T^{-1}\int_0^TG$. Since $c_k\ge\tfrac12\cE(u_k)$, the energies $\cE(u_k)$ are bounded.
+
+\emph{Step 2: the limit.} Along a subsequence, $u_k\to u$ weakly, and $u$ is a probability measure on $I$.
+The function $(s,t)\mapsto G(|t-s|)$ is nonnegative and lower semicontinuous on $I\times I$, and
+$u_k\otimes u_k\to u\otimes u$ weakly, so $\cE(u)\le\liminf\cE(u_k)<\infty$; thus $u\in\cM$, and
+$c:=\mathcal B(u,u)\le\liminf c_k$.
+
+Let $v$ be a probability measure on $I$ with a continuous density $\psi$, and let $v_k\in S_k$ have the
+density $\psi_k$ obtained by averaging $\psi$ over the cells, so that $\psi_k\to\psi$ uniformly. Then
+$|\mathcal B(u_k,v_k)-\mathcal B(u_k,v)|\le(1+\theta)\,\|G\|_{L^1(0,T)}\,\|\psi_k-\psi\|_\infty\to0$,
+and $\mathcal B(u_k,v)=\int\Psi\,\dd u_k$ with
+\[
+  \Psi(s)=\theta\int_0^{T-s}G(r)\,\psi(s+r)\,\dd r+\int_0^{s}G(r)\,\psi(s-r)\,\dd r ,
+\]
+a continuous function on $I$. In the limit $k\to\infty$, \eqref{eq:vi} gives $\mathcal B(u,v)\ge c$. By
+Lemma~\ref{lem:approx},
+\begin{equation}\label{eq:lower}
+  \mathcal B(u,\nu)\ge c\,\nu(I)\qquad\text{for every nonnegative }\nu\in\cM .
+\end{equation}
+
+\emph{Step 3: $U\ge c$ quasi-everywhere, with equality on the support.} Write $U=U^u$. For every $s$ the function
+$t\mapsto\theta\,G(t-s)\ind_{\{s<t\}}+G(s-t)\ind_{\{t<s\}}$ is nonnegative and lower semicontinuous, its value at
+$t=s$ being zero; by Fatou's lemma $U$ is lower semicontinuous on $I$, and in particular the set $\{U<c\}$ is a
+Borel set. Applying~\eqref{eq:lower} to the restriction of a nonnegative $\nu\in\cM$ to this set shows that it is
+$\nu$-null. Thus $U\ge c$ quasi-everywhere. Since $\int U\,\dd u=\mathcal B(u,u)=c$ and $u$ is itself a nonnegative
+element of $\cM$, we get $U=c$ $u$-almost everywhere.
+
+\emph{Step 4: $U\le c$ everywhere.} Let $S$ be the support of $u$. If
+$U(t)>c$ for some $t\in S$, then $U>c$ on a relatively open neighborhood of $t$, which has positive
+$u$-measure, in contradiction to Step~3. Hence $U\le c$ on $S$.
+
+Let $(l,r)$ be a bounded component of $I\setminus S$, so that $l,r\in S$. For $t\in(l,r)$,
+\[
+  U(t)=\theta\int_{[0,l]}G(t-s)\,u(\dd s)+\int_{[r,T]}G(s-t)\,u(\dd s) .
+\]
+In both integrals the integrand is a convex function of $t$ on $(l,r)$, because $G$ is convex. Hence $U$ is
+convex on $(l,r)$. As $t\downarrow l$, the first integrand increases to $G(l-s)$, and the first integral
+increases to $\theta\int_{[0,l)}G(l-s)\,u(\dd s)$ by monotone convergence, since $u(\{l\})=0$; the second
+integrand is at most $G(r-t_0)$ as long as $t\le t_0<r$ and converges to $G(s-l)$, so the second integral
+converges to $\int_{[r,T]}G(s-l)\,u(\dd s)$ by bounded convergence. Thus $U(l+)=U(l)\le c$. With the roles of
+the two integrals exchanged, $U(r-)=U(r)\le c$. Since $U$ is convex on $(l,r)$, it follows that $U\le c$ on
+$(l,r)$.
+
+If $\alpha=\min S>0$, then on $[0,\alpha)$ we have $U(t)=\int_{[\alpha,T]}G(s-t)\,u(\dd s)$, which is
+nondecreasing in $t$ and increases to $U(\alpha)\le c$ as $t\uparrow\alpha$, by monotone convergence. If
+$\beta=\max S<T$, then on $(\beta,T]$, $U(t)=\theta\int_{[0,\beta]}G(t-s)\,u(\dd s)$, which is nonincreasing in
+$t$ and increases to $\theta\int_{[0,\beta)}G(\beta-s)\,u(\dd s)=U(\beta)\le c$ as $t\downarrow\beta$. Hence
+$U\le c$ on $I$.
+
+Steps~3 and~4 together give $U=c$ quasi-everywhere, from which~\eqref{eq:scalar} follows for nonnegative
+$\nu$ by integration and for signed $\nu$ by the Jordan decomposition; in addition,
+$c=\mathcal B(u,u)\ge\tfrac12\cE(u)>0$.
+
+To verify that $S=I$, note that on each connected component of $I\setminus S$ the function $U$ is convex and
+finite, hence continuous on the interior, and equals $c$ almost everywhere because Lebesgue measure on $I$ belongs
+to $\cM$, so $U=c$ identically there. If $(l,r)$ were a bounded component of $I\setminus S$, the two integrals in
+the display of Step~4 would be convex functions of $t$ summing to $c$ and therefore both affine on $(l,r)$. Thus,
+for $l<t_1<t_3<r$ and $t_2=(t_1+t_3)/2$,
+\[
+  \int_{[r,T]}\bigl[G(s-t_1)+G(s-t_3)-2\,G(s-t_2)\bigr]\,u(\dd s)=0 .
+\]
+Because the integrand is nonnegative and continuous in $s$ and $r$ belongs to the support of $u|_{[r,T]}$, the
+integrand vanishes at $s=r$. Since $r-t_3<r-t_1$ can be chosen as any pair in $(0,r-l)$, $G$ is affine on
+$(0,r-l)$, which contradicts $G(0+)=\infty$. Similarly, if $\alpha=\min S>0$, then for $0<t_1<t_2<\alpha$ the
+nonnegative continuous function $s\mapsto G(s-t_2)-G(s-t_1)$ integrates to zero against $u$ on $[\alpha,T]$ and
+hence vanishes at $s=\alpha$, so $G$ is constant on $(0,\alpha)$, again a contradiction. If $\beta=\max S<T$ and
+$\theta>0$, the symmetric argument on $(\beta,T)$ shows that $G$ is constant on $(0,T-\beta)$, while at $\theta=0$
+one has $U=0<c$ on $(\beta,T]$. Thus $S=I$.
+
+Finally, if $u$ and $u'$ both satisfy~\eqref{eq:scalar}, possibly with different constants, then $h=u-u'$ has
+$h(I)=0$, so $\mathcal B(u,h)=\mathcal B(u',h)=0$ and $0=\mathcal B(h,h)\ge\tfrac12\cE(h)$, whence $h=0$ by
+Lemma~\ref{lem:energy}(i). Uniqueness therefore holds within all of $\cM$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:family}]
+This is Proposition~\ref{prop:scalar}, with $c=\mathcal B(u,u)=\tfrac{1+\theta}2\cE(u)$.
+\end{proof}
+
+Convexity of $G$ enters the proof twice: first in the tent representation~\eqref{eq:tent} to establish strict
+positivity of the energy, and second in Step~4 to bound the potential across interior gaps without a maximum
+principle. Monotonicity of $G$ controls the boundary intervals $[0,\alpha)$ and $(\beta,T]$, while $G(0+)=\infty$
+excludes both point masses and gaps in the support. By contrast, when $G(0+)<\infty$, finite-energy measures can
+carry atoms and the cost of simultaneous trades is not determined by the kernel; this is where the block costs of
+\citet{CN1} enter.
+
+\begin{remark}[A singular kernel outside every sector]\label{rem:logsector}
+Proposition~\ref{prop:scalar} does not require bounding the directed form $\cA$ by the energy $\cE$. Standard
+Lax--Milgram arguments for non-symmetric operators rely on such a bound, which holds when the Laplace transform of
+the causal kernel $G(t)\ind_{\{t>0\}}$ takes values in a sector $|\arg z|\le\omega<\pi/2$, as
+$\lambda\Gamma(1-\gamma)\,s^{\gamma-1}$ does for the power kernel. An integrable singularity at zero, however,
+need not imply sectoriality: for $G(t)=\log(1+1/t)$ and $\re s>0$, integration by parts in
+$\int_0^\infty e^{-st}\log(1+t)\,\dd t$ together with
+$\int_0^\infty e^{-st}\log t\,\dd t=-(\gamma_{\mathrm E}+\log s)/s$ gives
+\[
+  \int_0^\infty e^{-st}\,G(t)\,\dd t=\frac{e^{s}E_1(s)+\gamma_{\mathrm E}+\log s}{s},
+\]
+where $E_1$ is the exponential integral and $\gamma_{\mathrm E}$ is Euler's constant. Along $s=\eta+i\xi$ with
+$\eta>0$ fixed and $\xi\to\infty$, $e^{s}E_1(s)=O(1/|s|)$, so the real part of the transform is
+$\pi/(2\xi)+O(\xi^{-2}\log\xi)$ while its imaginary part is $-(\gamma_{\mathrm E}+\log\xi)/\xi+O(\xi^{-2})$.
+Since the ratio of the modulus to the real part grows like $(2/\pi)\log\xi$, the transform leaves every sector,
+whereas Proposition~\ref{prop:scalar} still applies.
+\end{remark}
+
+\subsection{Sellers who may not buy}
+
+\begin{proof}[Proof of Proposition~\ref{prop:sellonly}]
+With a view to Section~\ref{sec:coordination}, we allow an exogenous nonnegative flow $Q\in\cM$ from committed
+traders so that trader $i$ minimizes $\cA(Q+M,\mu_i)$; Proposition~\ref{prop:sellonly} is the case $Q=0$, and for
+general $Q$ condition~\eqref{eq:sellkt} holds with $\Lp(Q+M)$ replacing $\Lp M$.
+
+For any nonnegative strategy profile set $U_i=\Lp(Q+M)+\Lf\mu_i$, so that
+$\int U_i\,\dd\nu=\cA(Q+M,\nu)+\cA(\nu,\mu_i)$ for $\nu\in\cM$. As in~\eqref{eq:variation}, for any nonnegative
+strategy $\nu\in\cM$ of mass $x_i$, setting $k=\nu-\mu_i$ gives
+\begin{equation}\label{eq:sellvar}
+  J_i(\nu)-J_i(\mu_i)=\int U_i\,\dd k+\tfrac12\cE(k) .
+\end{equation}
+
+Sufficiency of~\eqref{eq:sellkt} is immediate: since $\nu$ does not charge the exceptional set where $U_i<\eta_i$,
+we have $\int U_i\,\dd\nu\ge\eta_ix_i=\int U_i\,\dd\mu_i$, so the right side of~\eqref{eq:sellvar} is at least
+$\tfrac12\cE(k)\ge0$.
+
+For uniqueness, suppose $(\mu_i)$ and $(\mu_i')$ are two equilibria with potentials $U_i$ and $U_i'$, and put
+$h_i=\mu_i-\mu_i'$ and $D=\sum_ih_i$. Because the nonnegative cone is convex, $\mu_i+\epsilon(\mu_i'-\mu_i)$ is
+admissible for $0\le\epsilon\le1$, so~\eqref{eq:sellvar} implies $\int U_i\,\dd(\mu_i'-\mu_i)\ge0$ and
+symmetrically $\int U_i'\,\dd(\mu_i-\mu_i')\ge0$. Adding the two inequalities and using
+$U_i-U_i'=\Lp D+\Lf h_i$ quasi-everywhere gives $\cA(D,h_i)+\cA(h_i,h_i)\le0$; a further sum over $i$ yields
+$\tfrac12\cE(D)+\tfrac12\sum_i\cE(h_i)\le0$ and hence $h_i=0$ for every $i$.
+
+To establish existence we adapt Steps~1--3 of Proposition~\ref{prop:scalar} on the product $\prod_i(x_iS_k)$. By
+\citet{HS} there exists $(\mu_i^k)$ in this compact convex product, with potentials $U_i^k$, satisfying
+$\sum_i\int U_i^k\,\dd(v_i-\mu_i^k)\ge0$ for all $(v_i)$ in the product. Taking $v_j=\mu_j^k$ for $j\ne i$ gives
+$\int U_i^k\,\dd v\ge e_i^k:=\int U_i^k\,\dd\mu_i^k$ for all $v\in x_iS_k$, and choosing $v$ to be the uniform
+measure of mass $x_i$ yields $\tfrac12\cE(\mu_i^k)\le e_i^k\le x_i(Q(I)+X+x_i)\,T^{-1}\int_0^TG$. Along a
+subsequence, $\mu_i^k\to\mu_i$ weakly for each $i$, where $\mu_i\in\cM$ is nonnegative of mass $x_i$. Lower
+semicontinuity of $G(t-s)\ind_{\{s<t\}}$ and $G(|t-s|)$ gives $e_i:=\int U_i\,\dd\mu_i\le\liminf e_i^k$, while
+continuity of $\Lp v$ and $\Lf v$ for any $v$ of mass $x_i$ with continuous density gives $\int U_i\,\dd v\ge e_i$.
+When $x_i>0$, Lemma~\ref{lem:approx} (applied to $Q+M$ and $\mu_i$) together with monotone convergence extends
+this bound to $\int U_i\,\dd\nu\ge\eta_i\,\nu(I)$ with $\eta_i=e_i/x_i$ for all nonnegative $\nu\in\cM$, and
+Step~3 yields $U_i\ge\eta_i$ quasi-everywhere with equality $\mu_i$-almost everywhere; when $x_i=0$, $\mu_i=0$
+satisfies~\eqref{eq:sellkt} with $\eta_i=0$. By sufficiency $(\mu_i)$ is an equilibrium, and by uniqueness no
+other equilibrium exists, so~\eqref{eq:sellkt} is also necessary.
+\end{proof}
+
+\section{Proofs for Sections~\ref{sec:structure}, \ref{sec:rush} and~\ref{sec:robust}}\label{app:B}
+
+\subsection{Injectivity and limits of the family}
+
+\begin{lemma}\label{lem:notboth}
+There is no nonnegative $\mu\in\cM$ with $\mu(I)=1$ for which both $\cA(\mu,\nu)$ and $\cA(\nu,\mu)$ are
+constant multiples of $\nu(I)$ for all $\nu\in\cM$. In words: no schedule has a constant potential from the
+past and a constant potential from the future.
+\end{lemma}
+
+\begin{proof}
+Suppose $\cA(\mu,\nu)=k\,\nu(I)$ and $\cA(\nu,\mu)=k'\nu(I)$ for all $\nu\in\cM$. For $0<\varepsilon<T$ let
+$\mu_1$ and $\mu_2$ be the restrictions of $\mu$ to $[0,\varepsilon]$ and to $(\varepsilon,T]$, and let
+$C(\varepsilon)=\cA(\mu_1,\mu_2)\ge0$. Since $\cA(\mu_2,\mu_1)=0$ and $\cA(\mu_j,\mu_j)=\tfrac12\cE(\mu_j)$, the
+four tests $\nu=\mu_1,\mu_2$ give
+\begin{align*}
+  \tfrac12\cE(\mu_1)&=k\,\mu(I_1), & \tfrac12\cE(\mu_1)+C(\varepsilon)&=k'\mu(I_1),\\
+  \tfrac12\cE(\mu_2)+C(\varepsilon)&=k\,\mu(I_2), & \tfrac12\cE(\mu_2)&=k'\mu(I_2),
+\end{align*}
+with $I_1=[0,\varepsilon]$ and $I_2=(\varepsilon,T]$. Hence $C(\varepsilon)=(k'-k)\,\mu(I_1)=(k-k')\,\mu(I_2)$,
+so $C(\varepsilon)^2=-(k-k')^2\mu(I_1)\mu(I_2)\le0$ and $C(\varepsilon)=0$ for every $\varepsilon$. Choose
+$\delta_0>0$ with $G>0$ on $(0,\delta_0)$. Then
+$\mu([\varepsilon-\delta_0/2,\varepsilon])\,\mu((\varepsilon,\varepsilon+\delta_0/2))=0$ for every
+$\varepsilon$. Let $\alpha$ be the smallest point of the support of $\mu$; since $\mu$ has no atoms,
+$\alpha<T$. For $\varepsilon\in(\alpha,\alpha+\delta_0/2)$ the first factor is positive, so the second
+vanishes, and taking the union over such $\varepsilon$ we find $\mu((\alpha,\alpha+\delta_0))=0$. This
+contradicts the choice of $\alpha$.
+\end{proof}
+
+\begin{corollary}\label{cor:injective}
+If $\theta\ne\theta'$ in $[0,\infty)$ then $m_\theta\ne m_{\theta'}$.
+\end{corollary}
+
+\begin{proof}
+If $m=m_\theta=m_{\theta'}$, subtracting the two equations~\eqref{eq:mtheta} gives
+$(\theta-\theta')\,\cA(m,\nu)=(c_\theta-c_{\theta'})\,\nu(I)$, and then
+$\cA(\nu,m)=c_\theta\nu(I)-\theta\cA(m,\nu)$ is a multiple of $\nu(I)$ as well.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:limits}]
+Injectivity is Corollary~\ref{cor:injective}. Let $\theta_n\to\theta$ in $[0,\infty)$. Testing~\eqref{eq:mtheta}
+with the uniform distribution on $I$ gives $c_{\theta_n}\le(1+\theta_n)\,T^{-1}\!\int_0^TG$, so the energies
+$\cE(m_{\theta_n})=2c_{\theta_n}/(1+\theta_n)$ are bounded. Along a subsequence, $m_{\theta_n}\to u$ weakly and
+$c_{\theta_n}\to c$; as in Step~2 of the proof of Proposition~\ref{prop:scalar}, $u$ is a probability measure
+in $\cM$. If $\nu$ has a continuous density, then $\cA(m_{\theta_n},\nu)$ and $\cA(\nu,m_{\theta_n})$ are
+integrals of continuous functions against $m_{\theta_n}$ and converge. Hence
+$\theta\cA(u,\nu)+\cA(\nu,u)=c\,\nu(I)$ for such $\nu$, and by Lemma~\ref{lem:approx} for all $\nu\in\cM$. By
+the uniqueness in Theorem~\ref{thm:family}, $u=m_\theta$ and $c=c_\theta$. The limit does not depend on the
+subsequence, which proves continuity. The statements for $\theta\to\infty$ follow from continuity at zero and
+Proposition~\ref{prop:duality}: $m_\theta=m_{1/\theta}^{\leftarrow}\to m_0^{\leftarrow}$,
+$c_\theta/\theta=c_{1/\theta}\to c_0$, and $\kappa_\theta=c_\theta/(1+\theta)$.
+\end{proof}
+
+\subsection{Duality and the order of schedules}
+
+Let $W$ be the function~\eqref{eq:W} and $\rho=\dd W$, a positive measure on $[0,T]$ without atoms. Under~(H) it
+has a density, also denoted $\rho$: since $m_0$ has no atoms, $W$ is continuous at $0$, and a concave function
+that is continuous on $[0,T]$ is absolutely continuous there. Statements for almost every $t$ in this
+subsection refer to Lebesgue measure, which is weaker than quasi-everywhere. Reflecting
+the equation $\Lf m_0=c_0$ in $t\mapsto T-t$ gives
+\begin{equation}\label{eq:resolvent}
+  \int_{[0,\tau)}G(\tau-r)\,\rho(\dd r)=1\qquad\text{for almost every }\tau\in(0,T].
+\end{equation}
+For a finite positive measure $\pi$ on $I$ let $\rho*\pi$ denote the convolution restricted to $I$, so that
+$(\rho*\pi)([0,t])=\int_{[0,t]}W(t-u)\,\pi(\dd u)$. By Tonelli's theorem and~\eqref{eq:resolvent},
+\begin{equation}\label{eq:invert}
+  \bigl(\Lp(\rho*\pi)\bigr)(t)=\int_{[0,t)}\Bigl(\int_{[0,t-u)}G(t-u-r)\,\rho(\dd r)\Bigr)\pi(\dd u)=\pi([0,t))
+  \qquad\text{for almost every }t\in I ;
+\end{equation}
+the exceptional set in~\eqref{eq:resolvent} has measure zero, so for almost every $t$ it is not charged by
+the image of $\pi$ under $u\mapsto t-u$. Thus convolution with $\rho$ inverts the past potential.
+
+\begin{proposition}[The dual problem]\label{prop:dualproblem}
+Assume \textup{(H)} on $[0,T]$ and let $\omega>0$. There are a probability measure $\pi$ on $I$ and a
+constant $\tilde c>0$ with
+\begin{equation}\label{eq:dualeq}
+  \omega\int_{[0,t]}W(t-u)\,\pi(\dd u)+\int_{[t,T]}W(u-t)\,\pi(\dd u)=\tilde c\qquad\text{for all }t\in I .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $k(t,s)=-\omega\,W(t-s)$ for $s\le t$ and $k(t,s)=-W(s-t)$ for $s\ge t$. Since $W(0)=0$, $k$ is continuous
+on $I\times I$, and for probability measures $\pi,v$ on $I$ the form $\mathcal B(\pi,v)=\iint k(t,s)\,\pi(\dd s)\,v(\dd t)$
+is jointly continuous for weak convergence. Let $S_j$ be the set of probability measures carried by the points
+$iT/j$, $0\le i\le j$. By the Hartman--Stampacchia theorem there is $\pi_j\in S_j$ with
+$\mathcal B(\pi_j,v-\pi_j)\ge0$ for all $v\in S_j$. A subsequence converges weakly to some $\pi$, every $v$ is a
+weak limit of elements of $S_j$, and therefore $\mathcal B(\pi,v-\pi)\ge0$ for every probability measure $v$.
+Let $\tilde U(t)=\int k(t,s)\,\pi(\dd s)$, a continuous function, and $\bar c=\mathcal B(\pi,\pi)$. Taking
+$v=\delta_t$ gives $\tilde U\ge\bar c$ on $I$, and $\int\tilde U\,\dd\pi=\bar c$, so $\tilde U=\bar c$ on the
+support $S$ of $\pi$.
+
+To verify $\tilde U\le\bar c$ outside $S$, we repeat the convexity argument from Step~4 of
+Proposition~\ref{prop:scalar}. By~(H) the function $-W$ is convex and nonincreasing on $[0,T]$. If $(l,r)$ is a
+bounded component of $I\setminus S$, then for $t\in[l,r]$
+\[
+  \tilde U(t)=-\omega\int_{[0,l]}W(t-s)\,\pi(\dd s)-\int_{[r,T]}W(s-t)\,\pi(\dd s),
+\]
+a convex function of $t$ that equals $\bar c$ at $l$ and at $r$; hence $\tilde U\le\bar c$ on $[l,r]$. If
+$\alpha=\min S>0$, then on $[0,\alpha]$ only the second integral is present, $\tilde U$ is nondecreasing and
+$\tilde U(\alpha)=\bar c$. If $\beta=\max S<T$, then on $[\beta,T]$ only the first is present, $\tilde U$ is
+nonincreasing and $\tilde U(\beta)=\bar c$. Thus $\tilde U\equiv\bar c$ on $I$, which is~\eqref{eq:dualeq} with
+$\tilde c=-\bar c\ge0$. Since $W$ is concave with $W(0)=0$ and $W(T)=1/c_0>0$, we have $W(v)\ge vW(T)/T>0$ for
+$0<v\le T$. If $\tilde c=0$, then~\eqref{eq:dualeq} at $t=T$ gives $\int W(T-u)\,\pi(\dd u)=0$, so
+$\pi=\delta_T$, and then the left side at $t=0$ is $W(T)>0$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dual}]
+Let $\pi$ and $\tilde c$ be given by Proposition~\ref{prop:dualproblem} with $\omega=1/\theta$, and let
+\[
+  \tilde m=\frac1{\theta\tilde c}\;\rho*\pi ,\qquad\text{so that}\qquad
+  \tilde m([0,t])=\frac1{\theta\tilde c}\int_{[0,t]}W(t-u)\,\pi(\dd u).
+\]
+This is a positive measure, and by~\eqref{eq:dualeq} at $t=T$ its mass is one. By~(H), $\rho$ has a density, and
+so does $\tilde m$. By~\eqref{eq:invert},
+\begin{equation}\label{eq:pastdual}
+  (\Lp\tilde m)(t)=\frac{\pi([0,t))}{\theta\tilde c}\qquad\text{for almost every }t\in I .
+\end{equation}
+For the future potential, \eqref{eq:dualeq} gives
+\[
+  \tilde m((t,T])=1-\tilde m([0,t])=\frac1{\tilde c}\int_{[t,T]}W(u-t)\,\pi(\dd u).
+\]
+Hence the image of $\tilde m$ under the reflection $t\mapsto T-t$ is $\tilde c^{-1}\rho*\pi^{\leftarrow}$;
+applying~\eqref{eq:invert} to this measure and reflecting back gives
+\begin{equation}\label{eq:futuredual}
+  (\Lf\tilde m)(t)=\frac{\pi((t,T])}{\tilde c}\qquad\text{for almost every }t\in I .
+\end{equation}
+Summing~\eqref{eq:pastdual} and~\eqref{eq:futuredual} yields
+$\theta\Lp\tilde m+\Lf\tilde m=\tilde c^{-1}\bigl(1-\pi(\{t\})\bigr)=\tilde c^{-1}$ almost everywhere. Since
+$\tilde m$ has a density, the bounds $\Lp\tilde m\le(\theta\tilde c)^{-1}$ and $\Lf\tilde m\le\tilde c^{-1}$ hold
+$\tilde m$-almost everywhere, so $\cE(\tilde m)=\int(\Lp\tilde m+\Lf\tilde m)\,\dd\tilde m<\infty$ and
+$\tilde m\in\cM$. For a test measure $\nu$ with a continuous density, integrating the identity gives
+$\theta\cA(\tilde m,\nu)+\cA(\nu,\tilde m)=\tilde c^{-1}\nu(I)$; by Lemma~\ref{lem:approx} this holds for all
+$\nu\in\cM$, and by the uniqueness in Theorem~\ref{thm:family}, $\tilde m=m_\theta$ and $c_\theta=1/\tilde c$.
+Now~\eqref{eq:pastdual} and~\eqref{eq:futuredual} give~\eqref{eq:dualpath}, the definition of $\tilde m$
+gives~\eqref{eq:dualschedule}, and~\eqref{eq:dualeq} shows that~\eqref{eq:dual} is constant and equal to
+$1/c_\theta$. The same construction applies to any probability measure for which~\eqref{eq:dual} is constant, so
+its distribution function is uniquely determined almost everywhere by $m_\theta$ via~\eqref{eq:dualpath}; hence
+$\pi_\theta$ is unique.
+
+To verify that $\pi_\theta$ has no atoms, observe that $W'$ is nonincreasing by~(H) and unbounded near zero, for
+if $W'\le K$ then~\eqref{eq:resolvent} would imply $1\le K\int_0^\tau G$ for almost every $\tau$, which fails as
+$\tau\downarrow0$. Thus $W(h)/h\to\infty$ as $h\downarrow0$. If $\pi_\theta$ carried an atom of mass $a>0$ at some
+$t_0<T$, we could pick $\delta>0$ with $\pi_\theta((t_0,t_0+\delta])<a/(2\theta)$ and subtract~\eqref{eq:dual} at
+$t_0$ from~\eqref{eq:dual} at $t_0+h$ for $0<h<\delta/2$. Since $W$ is nondecreasing, the first integral
+in~\eqref{eq:dual} increases by at least $a\,W(h)$. By concavity of $W$, we have $W(v)-W(v-h)\le W(h)$ for
+$v\ge h$ and $W(v)-W(v-h)\le h\,W'(\delta/2)$ for $v\ge\delta$, where $W'(\delta/2)$ denotes the right derivative,
+so the second integral decreases by at most $W(h)\,\pi_\theta((t_0,t_0+\delta])+h\,W'(\delta/2)$. Consequently
+$0\ge\tfrac a{2\theta}\,W(h)-h\,W'(\delta/2)$, which contradicts $W(h)/h\to\infty$ as $h\downarrow0$. An atom at
+$T$ is ruled out symmetrically by comparing $T$ with $T-h$.
+\end{proof}
+
+\begin{lemma}[Comparison]\label{lem:compare}
+Let $G$ satisfy Assumption~\ref{ass:G} and $0\le\theta<\theta'$. If $\Lp m_\theta$ coincides almost everywhere on
+$I$ with a nondecreasing function, then $m_{\theta'}([0,t])\ge m_\theta([0,t])$ for all $t\in I$.
+\end{lemma}
+
+\begin{proof}
+Let $d=m_{\theta'}-m_\theta$ and $D(t)=d([0,t])$ for $t\in I$, $D=0$ outside $I$. Since $d(I)=0$ and neither
+measure has atoms, $D$ is continuous on $\R$, and $d$ is its derivative on $\R$ in the sense of distributions.
+By the equations of the two measures, for almost every $t\in(0,T)$,
+\[
+  \theta'(\Lp d)(t)+(\Lf d)(t)=c_{\theta'}-c_\theta-(\theta'-\theta)\,(\Lp m_\theta)(t)=:\Phi(t),
+\]
+and $\Phi$ is nonincreasing by hypothesis. The left side is the convolution $k*d$ with the locally integrable
+function $k(x)=\theta'G(x)$ for $x>0$, $k(x)=G(-x)$ for $x<0$. Let $\eta_\epsilon$ be a smooth probability density
+supported in $(-\epsilon,\epsilon)$ and $D_\epsilon=D*\eta_\epsilon$, so that $D_\epsilon'=d*\eta_\epsilon$ and
+$k*D_\epsilon'=\Phi*\eta_\epsilon$ on $(\epsilon,T-\epsilon)$, a nonincreasing function there. Differentiating
+once more and inserting the representation~\eqref{eq:tent} of $G$, with
+$\int_0^\infty(r-x)_+f''(t\mp x)\,\dd x=f(t\mp r)-f(t)\pm rf'(t)$, we obtain for $t\in(\epsilon,T-\epsilon)$
+\begin{multline}\label{eq:generator}
+  \int_{(0,\infty)}\sigma(\dd r)\Bigl\{\theta'\bigl[D_\epsilon(t-r)-D_\epsilon(t)+rD_\epsilon'(t)\bigr]
+  +\bigl[D_\epsilon(t+r)-D_\epsilon(t)-rD_\epsilon'(t)\bigr]\Bigr\}\\
+  +g_\infty(\theta'-1)\,D_\epsilon'(t)=(\Phi*\eta_\epsilon)'(t)\le0 .
+\end{multline}
+The order of integration may be exchanged, and the integrals converge, because $D_\epsilon''$ is bounded and
+integrable and $\int\min(r^2,r)\,\sigma(\dd r)<\infty$, which is the integrability of $G$ at the origin. The left
+side is the generator of a L\'evy process applied to $D_\epsilon$.
+
+Suppose $\min D=-h<0$. Since $D$ is continuous and vanishes at $0$ and $T$, there is $a>0$ with $D>-h/2$
+outside $[2a,T-2a]$. For $\epsilon$ small, $D_\epsilon>-3h/4$ outside $[a,T-a]$ and $\min D_\epsilon<-3h/4$, so
+every point $t_*$ at which $D_\epsilon$ attains its minimum over $\R$ lies in $(a,T-a)\subset(\epsilon,T-\epsilon)$.
+At such a point $D_\epsilon'(t_*)=0$ and every bracket in~\eqref{eq:generator} is nonnegative, so by the
+inequality they vanish for $\sigma$-almost every $r$: $D_\epsilon(t_*-r)=D_\epsilon(t_*)$, and by continuity
+$t_*-r$ is again a minimum point for every $r$ in the support of $\sigma$. That support contains arbitrarily
+small numbers, because $G(0+)=\infty$ and a function that is affine on some interval $(0,\delta)$ is bounded
+there. Choosing $r<a/2$ in the support and repeating the
+step, we reach a minimum point in $[a/2,a]$, where $D_\epsilon>-3h/4$. This is a contradiction, so $D\ge0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rush}]
+Part~(i) is immediate from~\eqref{eq:dualpath}. For (ii), let $0<\theta<\theta'$. By (i) and Lemma~\ref{lem:compare},
+$m_{\theta'}([0,t])\ge m_\theta([0,t])$. The case $\theta=0$ follows by letting $\theta\downarrow0$, since
+$m_\theta\to m_0$ weakly (Proposition~\ref{prop:limits}) and $m_0$ has no atoms. Finally, for $\theta\ge1$,
+$m_\theta([0,T-t])=1-m_{1/\theta}([0,t))\ge1-m_\theta([0,t])$ by Proposition~\ref{prop:duality} and~(ii).
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:outside}]
+Fix $\theta\ge1$, write $b(t)=(1-t)_+$, and let $m^\epsilon$ and $c^\epsilon$ be the measure $m_\theta$ and the
+constant $c_\theta$ of the kernel $G_\epsilon$, and $U^\epsilon(t)=m^\epsilon([0,t])$.
+
+\emph{Step 1: limit points.} Testing~\eqref{eq:mtheta} with the uniform distribution shows that
+$c^\epsilon\le(1+\theta)\,T^{-1}\int_0^TG_1$ for $\epsilon\le1$. Let $\epsilon_n\to0$ be a sequence along which
+$m^{\epsilon_n}\to u$ weakly and $c^{\epsilon_n}\to c$, and let $U(t)=u([0,t])$. Let $\nu$ have a continuous density
+$\psi$. The contribution of the power law to $\theta\cA(m^\epsilon,\nu)+\cA(\nu,m^\epsilon)$ is at most
+$\epsilon\,(1+\theta)\,\|\psi\|_\infty T^{1-\gamma}/(1-\gamma)$, and the contribution of $b$ is the integral against
+$m^\epsilon$ of a continuous function. In the limit,
+\[
+  \theta\int_{[0,t)}b(t-s)\,u(\dd s)+\int_{(t,T]}b(s-t)\,u(\dd s)=c\qquad\text{for almost every }t\in I .
+\]
+Since $T\le1$ we have $b(x)=1-x$ on $[0,T]$, and an integration by parts gives, at every $t$ that is not an atom
+of $u$,
+\begin{equation}\label{eq:tentpot}
+  \int_{[0,t)}b(t-s)\,u(\dd s)=U(t)-\int_0^tU(s)\,\dd s,\qquad
+  \int_{(t,T]}b(s-t)\,u(\dd s)=1-U(t)-\int_t^T\bigl(1-U(s)\bigr)\dd s .
+\end{equation}
+For $\theta=1$ the equation becomes $\int_0^tU+\int_t^T(1-U)=1-c$ for almost every $t$; differentiating,
+$U=\tfrac12$ on $(0,T)$, that is, $u=\tfrac12(\delta_0+\delta_T)$. For $\theta>1$ it becomes
+\[
+  (\theta-1)\,U(t)=c-1+\theta\int_0^tU(s)\,\dd s+\int_t^T\bigl(1-U(s)\bigr)\dd s .
+\]
+The right side is continuous and $U$ is right-continuous, so the identity holds for all $t\in[0,T)$, $U$ is
+absolutely continuous there, and $(\theta-1)U'=(\theta+1)U-1$. With $k=(\theta+1)/(\theta-1)$,
+\[
+  U(t)=\frac1{\theta+1}+C\,e^{kt}\quad(0\le t<T),\qquad 0\le C\le\frac{\theta}{\theta+1}\,e^{-kT},
+\]
+the bounds on $C$ because $U$ is nondecreasing and $U(T-)\le1$. Therefore
+\begin{equation}\label{eq:tentbound}
+  U(t)\le\beta(t):=\frac1{\theta+1}+\frac{\theta}{\theta+1}\,e^{-k(T-t)}\qquad(0\le t<T).
+\end{equation}
+Now $\beta(0)<\tfrac12$ is equivalent to $e^{kT}>2\theta/(\theta-1)$, that is, to $T>x\log(1+1/x)$ with
+$x=1/k\in(0,1)$. The function $x\mapsto x\log(1+1/x)$ is increasing on $(0,1]$ with value $\log2$ at $x=1$, and
+$T>\log2$. Hence $\beta(0)<\tfrac12$, and we fix $t_0\in(0,T)$ with $\beta(t_0)<\tfrac12$.
+
+\emph{Step 2: the displacement.} Let $D^\epsilon=\Lp m^\epsilon$, computed with the kernel $G_\epsilon$. The part of
+$D^\epsilon$ that comes from the power law has $L^1(I)$ norm at most $\epsilon\,T^{1-\gamma}/(1-\gamma)$. By the
+first formula in~\eqref{eq:tentpot}, applied to $m^\epsilon$, the part that comes from $b$ is
+$U^\epsilon(t)-\int_0^tU^\epsilon$, which along the sequence $\epsilon_n$ converges, boundedly and at every
+$t\in(0,T)$, to $D(t)=U(t)-\int_0^tU$, because $U$ is continuous on $(0,T)$. Hence $D^{\epsilon_n}\to D$ in
+$L^1(I)$. On $(0,T)$ the function $D$ is continuously differentiable, with $D'=-\tfrac12$ if $\theta=1$ and
+\[
+  D'=U'-U=\frac{2U-1}{\theta-1}\ \le\ \frac{2\beta(t_0)-1}{\theta-1}<0\quad\text{on }(0,t_0)\qquad\text{if }\theta>1 ,
+\]
+by~\eqref{eq:tentbound}. In both cases $D$ is strictly decreasing on $(0,t_0)$.
+
+To conclude, suppose that~(i) fails for a sequence $\epsilon_n\to0$. Passing to a subsequence as in Step~1,
+the functions $D^{\epsilon_n}$ coincide almost everywhere with nondecreasing functions and converge in $L^1(I)$,
+hence almost everywhere along a further subsequence, to $D$. Then $D$ coincides almost everywhere with a
+nondecreasing function, which contradicts Step~2. For~(ii) let $\theta>1$. Every sequence $\epsilon_n\to0$ has a
+subsequence as in Step~1, and $t_0$ is a continuity point of the limit, so by~\eqref{eq:tentbound}
+$\limsup_{\epsilon\to0}m_\theta([0,t_0])\le\beta(t_0)<\tfrac12$, while $m_1([0,t_0])\to\tfrac12$.
+\end{proof}
+
+When computed for small $\epsilon$, $m^\epsilon$ approaches the profile in~\eqref{eq:tentbound} with the largest
+constant $C$, which carries no point mass at $T$ for $\theta>1$; the proof above does not need to determine $C$.
+
+\subsection{Regularized games}
+
+\begin{proof}[Proof of Theorem~\ref{thm:regular}]
+Fix $\theta\ge0$. For $\delta\ge0$ the kernel $G_\delta$ is integrable on $(0,T)$, convex, nonincreasing and
+nonnegative, so $\Lp_\delta$ and $\Lf_\delta$ are bounded operators on $L^2(I)$, adjoint to each other, and by
+the representation~\eqref{eq:energy} for $G_\delta$ the form $\cE_\delta(f)=2\langle\Lp_\delta f,f\rangle$ is
+nonnegative. Let
+\[
+  a(f,h)=\varepsilon\langle f,h\rangle+\theta\langle\Lp_\delta f,h\rangle+\langle\Lf_\delta f,h\rangle,\qquad
+  a(f,f)=\varepsilon\|f\|_{L^2}^2+\tfrac{1+\theta}2\,\cE_\delta(f)\ge\varepsilon\|f\|_{L^2}^2 .
+\]
+
+For existence and uniqueness in~(i), note that $a$ is bounded and coercive on $L^2(I)$. By the Lax--Milgram
+theorem there is a unique $\tilde f$ with $a(\tilde f,h)=\int h$ for all $h$, and
+$\int\tilde f=a(\tilde f,\tilde f)>0$. Then $f=\tilde f/\!\int\tilde f$ solves~\eqref{eq:regmode} with
+$c=1/\!\int\tilde f$. If $f'$ is another solution, $h=f-f'$ has integral zero and $a(h,h)=0$, so $h=0$.
+
+To verify nonnegativity, let $K=\{f\in L^2(I):f\ge0,\ \int f=1\}$. By Stampacchia's theorem for coercive bilinear
+forms \citep[Chapter~II]{KS} there is $f\in K$ with $a(f,h-f)\ge0$ for all $h\in K$. Write $U=\theta\Lp_\delta
+f+\Lf_\delta f\ge0$ and $c=a(f,f)$. The inequality says that $\int(\varepsilon f+U)\,h\ge c$ for every $h\in K$,
+with equality for $h=f$. Therefore $\varepsilon f+U\ge c$ almost everywhere, with equality almost everywhere on
+$\{f>0\}$, which means
+\[
+  f=\varepsilon^{-1}(c-U)_+\quad\text{almost everywhere}.
+\]
+In particular $0\le f\le c/\varepsilon$. A convolution of an integrable function with a bounded one is
+continuous, so $U$ is continuous on $I$, and we take $f=\varepsilon^{-1}(c-U)_+$ everywhere. It remains to
+show that $U\le c$ on the closed set $Z=\{f=0\}=\{U\ge c\}$. A point of $Z$ that is a limit of points of
+$I\setminus Z$ has $U=c$, by continuity. Let $[l,r]\subset Z$ be a nondegenerate component of $Z$; it is not
+all of $I$ because $\int f=1$. On $(l,r)$,
+\[
+  U(t)=\theta\int_0^{l}G_\delta(t-s)f(s)\,\dd s+\int_r^TG_\delta(s-t)f(s)\,\dd s ,
+\]
+which is convex in $t$, and its first term is nonincreasing and its second nondecreasing. If $0<l$ and $r<T$,
+then $U(l)=U(r)=c$ and convexity gives $U\le c$ on $[l,r]$. If $l=0$, only the second term is present, $U$ is
+nondecreasing on $[0,r]$ and $U(r)=c$; if $r=T$, $U$ is nonincreasing on $[l,T]$ and $U(l)=c$. In all cases
+$U\le c$ on $Z$. Hence $\varepsilon f+U=c$ on $I$: the solution of the variational inequality solves the
+equation, and by uniqueness it is $f^{\varepsilon,\delta}_\theta$, which is therefore continuous and
+nonnegative.
+
+In the regularized game, for rates $u_i\in L^2(I)$ and aggregate rate $u=\sum_ju_j$, the cost of trader $i$ is
+$\langle\Lp_\delta u,u_i\rangle+\tfrac\varepsilon2\|u_i\|^2$, and a deviation $h$ with $\int h=0$ changes it by
+$\langle\Lp_\delta u,h\rangle+\langle\Lf_\delta u_i,h\rangle+\varepsilon\langle u_i,h\rangle
++\tfrac12\cE_\delta(h)+\tfrac\varepsilon2\|h\|^2$. For the profile in the statement the linear part is
+$\xbar\,a_N(f_N,h)+(x_i-\xbar)\,a_0(f_0,h)=0$, where the subscript indicates the value of $\theta$. Uniqueness
+follows as in Theorem~\ref{thm:nash}.
+
+For~(ii), let $(\varepsilon_n,\delta_n)\to(0,0)$, and write $f_n$, $c_n$ for the solutions and
+$\mu_n=f_n\,\dd t$. Integrating~\eqref{eq:regmode} against the uniform density and using $G_\delta\le G$ gives
+\[
+  c_n\le\frac{\varepsilon_n}{T}+\frac{1+\theta}{T}\int_0^TG ,\qquad\text{and}\qquad
+  c_n=a(f_n,f_n)=\varepsilon_n\|f_n\|^2+\tfrac{1+\theta}2\,\cE_{\delta_n}(\mu_n).
+\]
+Hence $\varepsilon_n\|f_n\|^2$ and $\cE_{\delta_n}(\mu_n)$ are bounded. Along a subsequence $\mu_n\to u$ weakly and
+$c_n\to c$. For fixed $\delta_0>0$ and $\delta_n\le\delta_0$ we have $G_{\delta_0}\le G_{\delta_n}$, and
+$G_{\delta_0}(|t-s|)$ is bounded and continuous; hence
+$\cE_{\delta_0}(u)=\lim\cE_{\delta_0}(\mu_n)\le\liminf\cE_{\delta_n}(\mu_n)$. Letting $\delta_0\downarrow0$, by
+monotone convergence,
+\begin{equation}\label{eq:lsc}
+  \cE(u)\le\liminf_{n\to\infty}\cE_{\delta_n}(\mu_n)<\infty .
+\end{equation}
+Thus $u$ is a probability measure in $\cM$. Let $\nu$ have a continuous density $\psi$. Then
+$\varepsilon_n|\langle f_n,\psi\rangle|\le\varepsilon_n^{1/2}\bigl(\varepsilon_n\|f_n\|^2\bigr)^{1/2}\|\psi\|\to0$.
+Further $\langle\Lp_{\delta_n}f_n,\psi\rangle=\int\Psi_n\,\dd\mu_n$ with
+$\Psi_n(s)=\int_0^{T-s}G(r+\delta_n)\,\psi(s+r)\,\dd r$, and $\Psi_n$ converges uniformly to the continuous
+function $\Psi(s)=\int_0^{T-s}G(r)\psi(s+r)\,\dd r$ because translation is continuous in $L^1$; so
+$\langle\Lp_{\delta_n}f_n,\psi\rangle\to\cA(u,\nu)$, and likewise
+$\langle\Lf_{\delta_n}f_n,\psi\rangle\to\cA(\nu,u)$. In the limit $n\to\infty$, \eqref{eq:regmode} gives
+$\theta\cA(u,\nu)+\cA(\nu,u)=c\,\nu(I)$ for all $\nu$ with continuous densities, hence for all $\nu\in\cM$ by
+Lemma~\ref{lem:approx}, and $u=m_\theta$, $c=c_\theta$ by uniqueness. The limit is the same along every
+subsequence. Weak convergence to a measure without atoms implies uniform convergence of the distribution
+functions. By~\eqref{eq:lsc},
+\[
+  \limsup_{n\to\infty}\varepsilon_n\|f_n\|^2=c_\theta-\tfrac{1+\theta}2\liminf_{n\to\infty}\cE_{\delta_n}(\mu_n)
+  \le c_\theta-\tfrac{1+\theta}2\,\cE(m_\theta)=0 .
+\]
+
+Finally, write $f_N$, $f_0$ for $f^{\varepsilon,\delta}_N$, $f^{\varepsilon,\delta}_0$. The cost of trader $i$ in
+the regularized equilibrium is
+\[
+  J^{\varepsilon,\delta}_i=X\bigl[\xbar\,\cA_\delta(f_N,f_N)+(x_i-\xbar)\,\cA_\delta(f_N,f_0)\bigr]
+  +\tfrac\varepsilon2\,\bigl\|\xbar f_N+(x_i-\xbar)f_0\bigr\|^2 .
+\]
+The last term tends to zero. Since $c^{\varepsilon,\delta}_N=\varepsilon\|f_N\|^2+(1+N)\,\cA_\delta(f_N,f_N)$, the first
+form tends to $c_N/(1+N)=\kappa_N$. Testing~\eqref{eq:regmode} for $\theta=0$ against $f_N$ gives
+$\cA_\delta(f_N,f_0)=\langle\Lf_\delta f_0,f_N\rangle=c^{\varepsilon,\delta}_0-\varepsilon\langle f_0,f_N\rangle$, and
+$\varepsilon|\langle f_0,f_N\rangle|\le(\varepsilon\|f_0\|^2)^{1/2}(\varepsilon\|f_N\|^2)^{1/2}\to0$, so the second form tends
+to $c_0$. Hence $J^{\varepsilon,\delta}_i\to X[\kappa_N\xbar+c_0(x_i-\xbar)]$, which is~\eqref{eq:twoprice}.
+\end{proof}
+
+The final step marks the difference from a bounded kernel: for bounded $G$ the limit $u$ can carry atoms, the
+double integral $\cE(u)$ charges the diagonal, and $c=\tfrac{1+\theta}2\cE(u)$ fails whenever the limiting rate
+penalty $\lim\varepsilon_n\|f_n\|^2$---the block-trade cost needed in the unregularized game---is positive.
+
+\section{The power kernel and computation}\label{app:C}
+
+\subsection{The explicit family}
+
+\begin{proof}[Proof of Theorem~\ref{thm:power}]
+By homogeneity we may take $\lambda=T=1$, since for general $\lambda$ and $T$ rescaling multiplies the potentials
+by $\lambda T^{-\gamma}$.
+
+With $a=p-\gamma$, the identity $\sin\pi p=\sin\pi(a+\gamma)$ rewrites~\eqref{eq:sine} as
+$(\theta-\cos\pi\gamma)\sin\pi a=\sin\pi\gamma\cos\pi a$, so $\pi a$ is an argument of
+$\theta-\cos\pi\gamma+i\sin\pi\gamma$. Because $\sin\pi\gamma>0$, that complex number lies in the upper half-plane,
+whence $\pi a\in(0,\pi)$ and~\eqref{eq:ptheta} follows. As $a$ runs over $(0,1-\gamma]$, the ratio
+$\sin\pi(a+\gamma)/\sin\pi a=\cos\pi\gamma+\sin\pi\gamma\cot\pi a$ decreases strictly from $+\infty$ to $0$;
+\eqref{eq:sine} therefore has a unique root $p\in(\gamma,1]$ for each $\theta\ge0$, with $p_\theta$ decreasing in
+$\theta$, $\pi a=\tfrac\pi2(1-\gamma)$ at $\theta=1$, and $a=1-\gamma$ at $\theta=0$. Under $\theta\mapsto1/\theta$,
+\eqref{eq:sine} together with $\sin\pi(q-\gamma)=\sin\pi(1-p)=\sin\pi p$ and $\sin\pi q=\sin\pi(p-\gamma)$ yields
+$p_{1/\theta}=q_\theta$.
+
+For $\theta>0$, put $\beta=1-p$ so that $a,\beta>0$, $a+\beta=1-\gamma$, and $q=1-a$, and set
+$w(s)=s^{p-1}(1-s)^{q-1}$ and $B_t(a,\beta)=\int_0^tv^{a-1}(1-v)^{\beta-1}\dd v$. The substitution $s=tv$ gives
+\[
+\begin{aligned}
+  (\Lp w)(t)&=t^{a}\int_0^1v^{p-1}(1-v)^{-\gamma}(1-tv)^{-a}\,\dd v\\
+  &=B(p,1-\gamma)\,t^{a}\,{}_2F_1(a,p;a+1;t)=a\,B(p,1-\gamma)\,B_t(a,\beta),
+\end{aligned}
+\]
+by Euler's hypergeometric integral, $p+(1-\gamma)=a+1$, and
+$B_t(a,\beta)=a^{-1}t^{a}\,{}_2F_1(a,1-\beta;a+1;t)$ with $1-\beta=p$. The reflection $s\mapsto1-s$ exchanges
+$(p,a)$ with $(q,\beta)$ and $\Lp$ with $\Lf$, whence
+\[
+  (\Lf w)(t)=\beta\,B(q,1-\gamma)\,B_{1-t}(\beta,a)=\beta\,B(q,1-\gamma)\,\bigl[B(a,\beta)-B_t(a,\beta)\bigr].
+\]
+Therefore
+\begin{equation}\label{eq:combo}
+  \theta(\Lp w)(t)+(\Lf w)(t)=\beta B(q,1-\gamma)B(a,\beta)+\bigl[\theta\,a\,B(p,1-\gamma)-\beta\,B(q,1-\gamma)\bigr]B_t(a,\beta),
+\end{equation}
+which is constant on $(0,1)$ if and only if the square bracket vanishes. Since $\Gamma(1+x)=x\Gamma(x)$,
+$1+a=p+1-\gamma$ and $1+\beta=q+1-\gamma$,
+\[
+  \frac{\beta\,B(q,1-\gamma)}{a\,B(p,1-\gamma)}=\frac{\Gamma(q)\,\Gamma(a)}{\Gamma(p)\,\Gamma(\beta)}
+  =\frac{\Gamma(a)\Gamma(1-a)}{\Gamma(p)\Gamma(1-p)}=\frac{\sin\pi p}{\sin\pi a},
+\]
+so the bracket vanishes precisely under~\eqref{eq:sine}. The remaining constant in~\eqref{eq:combo} simplifies to
+$\Gamma(q)\Gamma(a)$ via $\beta\Gamma(\beta)=\Gamma(1+\beta)$ and $\Gamma(a+\beta)=\Gamma(1-\gamma)$, and division
+by $B(p,q)=\Gamma(p)\Gamma(q)/\Gamma(1+\gamma)$ yields $c_\theta$ in~\eqref{eq:beta}. Inserting
+$a\,B(p,1-\gamma)=\Gamma(q)\Gamma(a)/(\theta B(a,\beta))$ into $\Lp w$ then gives the first formula
+in~\eqref{eq:potentials}, and $\theta\Lp m_\theta+\Lf m_\theta=c_\theta$ gives the second.
+
+At $\theta=0$ and $0\le t<1$, the change of variables $s=t+(1-t)v$ yields
+$\int_t^1(s-t)^{-\gamma}\gamma(1-s)^{\gamma-1}\dd s=\gamma B(1-\gamma,\gamma)=\pi\gamma/\sin\pi\gamma$, which agrees
+with $c_\theta$ at $p=1$.
+
+Finally, let $\tilde m$ be the probability measure with density $w/B(p,q)$ for $\theta>0$ and
+density~\eqref{eq:resid} for $\theta=0$.
+Because its potentials are nonnegative and satisfy $\theta\Lp\tilde m+\Lf\tilde m=c$ throughout $(0,1)$, we have
+$\int\Lp\tilde m\,\dd\tilde m\le c/\theta$ and $\int\Lf\tilde m\,\dd\tilde m\le c$ when $\theta>0$, while at
+$\theta=0$ the energy equals $2\int\Lf\tilde m\,\dd\tilde m=2c_0$; in either case $\cE(\tilde m)<\infty$ and
+$\tilde m\in\cM$. For any $\nu\in\cM$, $\cE(\tilde m,|\nu|)<\infty$ justifies Fubini's theorem, and because $\nu$
+has no atoms at the endpoints we obtain
+$\theta\cA(\tilde m,\nu)+\cA(\nu,\tilde m)=\int(\theta\Lp\tilde m+\Lf\tilde m)\,\dd\nu=c\,\nu(I)$, so
+$\tilde m=m_\theta$ by uniqueness in Theorem~\ref{thm:family}.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:monotone}]
+(i) Let $\theta<\theta'$, so that $p'=p_{\theta'}<p=p_\theta$. The ratio of the density of $m_{\theta'}$ to that of
+$m_\theta$ is a constant times $(u/(1-u))^{p'-p}$, which is strictly decreasing in $u$. This is the strict
+likelihood-ratio order, and it implies $m_{\theta'}([0,t])>m_\theta([0,t])$ for $0<t<T$.
+
+(ii) Take $\lambda=T=1$. By~\eqref{eq:sine},
+\[
+  1+\theta=\frac{\sin\pi(p-\gamma)+\sin\pi p}{\sin\pi(p-\gamma)}=\frac{2\sin\pi(p-\tfrac\gamma2)\,\cos\tfrac{\pi\gamma}2}{\sin\pi(p-\gamma)},
+\]
+and $\Gamma(p-\gamma)\sin\pi(p-\gamma)=\pi/\Gamma(1-p+\gamma)=\pi/\Gamma(q)$. Hence
+\[
+  \kappa_\theta=\frac{c_\theta}{1+\theta}=\frac{\pi\,\Gamma(1+\gamma)}{2\cos(\pi\gamma/2)\,\Gamma(p)\,\Gamma(q)\,\sin\pi(p-\gamma/2)} .
+\]
+Put $\bar m=\tfrac{1+\gamma}2$ and $z=\bar m-p$, so that $p=\bar m-z$, $q=\bar m+z$ and
+$\sin\pi(p-\tfrac\gamma2)=\cos\pi z=\pi/[\Gamma(\tfrac12-z)\Gamma(\tfrac12+z)]$. This is~\eqref{eq:kappa}. The
+function $f(z)=\Gamma(\tfrac12-z)\Gamma(\tfrac12+z)/[\Gamma(\bar m-z)\Gamma(\bar m+z)]$ is even, which is the
+symmetry $\kappa_{1/\theta}=\kappa_\theta$ under time reversal, and for $0<z<\tfrac{1-\gamma}2$
+\begin{equation}\label{eq:logderiv}
+  \frac{f'(z)}{f(z)}=\bigl[\psi(\tfrac12+z)-\psi(\tfrac12-z)\bigr]-\bigl[\psi(\bar m+z)-\psi(\bar m-z)\bigr]
+  =\int_{-z}^{z}\bigl[\psi'(\tfrac12+y)-\psi'(\bar m+y)\bigr]\dd y>0 ,
+\end{equation}
+because the trigamma function $\psi'$ is strictly decreasing on $(0,\infty)$ and $\bar m>\tfrac12$. As $\theta$
+increases from $1$ to $\infty$, $p_\theta$ decreases from $\bar m$ to $\gamma$ and $z_\theta$ increases from $0$
+to $\tfrac{1-\gamma}2$; so $\kappa_\theta$ is strictly increasing on $[1,\infty)$. As $z\to\tfrac{1-\gamma}2$,
+\[
+  \kappa_\theta\to\frac{\Gamma(1+\gamma)\,\Gamma(\tfrac\gamma2)\,\Gamma(1-\tfrac\gamma2)}{2\cos(\tfrac{\pi\gamma}2)\,\Gamma(\gamma)}
+  =\frac{\gamma\pi}{2\sin(\tfrac{\pi\gamma}2)\cos(\tfrac{\pi\gamma}2)}=\frac{\pi\gamma}{\sin\pi\gamma}=c_0 ,
+\]
+in accordance with Proposition~\ref{prop:limits}, and $\kappa_1=\pi\Gamma(1+\gamma)/[2\cos(\tfrac{\pi\gamma}2)\Gamma(\bar m)^2]$.
+The quotient is~\eqref{eq:poainf}, since $\Gamma(\bar m)^2/\Gamma(1+\gamma)=B(\bar m,\bar m)$.
+
+(iii) Fix $N\ge2$. As $\gamma\downarrow0$, $\tan\pi a=\sin\pi\gamma/(N-\cos\pi\gamma)$ gives $a=p_N-\gamma\sim\gamma/(N-1)$
+and $p_N\sim N\gamma/(N-1)$. Hence $c_N=\Gamma(1+\gamma)\Gamma(a)/\Gamma(p_N)\sim p_N/a\to N$, while
+$c_1=\Gamma(1+\gamma)\Gamma(\tfrac{1-\gamma}2)/\Gamma(\tfrac{1+\gamma}2)\to1$, whence
+$\PoA_N=2c_N/((N+1)c_1)\to2N/(N+1)$.
+\end{proof}
+
+The proof of~(ii) also shows that $\kappa_\theta$, as a function of the centered exponent $z_\theta$, is
+logarithmically convex in a neighborhood of zero; we use this in the next subsection.
+
+\subsection{The lone defector}
+
+For $\theta$ near $1$ let $w_\theta$ be the density of $m_\theta$, and let
+\[
+  \dot m(\dd t)=\partial_\theta w_\theta(t)\big|_{\theta=1}\,\dd t=p_1'\,\log\frac{u}{1-u}\;m_1(\dd t),\qquad
+  p_1'=\frac{\dd p_\theta}{\dd\theta}\Big|_{\theta=1}=-\frac{\cot(\pi\gamma/2)}{2\pi},\qquad u=\frac tT .
+\]
+The formula for $\dot m$ follows from $\partial_p\log[u^{p-1}(1-u)^{\gamma-p}/B(p,1+\gamma-p)]=\log\tfrac u{1-u}-\psi(p)+\psi(q)$,
+whose last two terms cancel at $p=q=\bar m$. The value of $p_1'$ follows by differentiating
+$\tan\pi a=\sin\pi\gamma/(\theta-\cos\pi\gamma)$ at $\theta=1$, where $\pi a=\tfrac\pi2(1-\gamma)$:
+$\pi a'/\sin^2(\tfrac{\pi\gamma}2)=-\sin\pi\gamma/(1-\cos\pi\gamma)^2$. The measure $\dot m$ has mass zero.
+
+\begin{lemma}\label{lem:dotm}
+$\dot m\in\cM$, and for every $\nu\in\cM$
+\begin{equation}\label{eq:dotm}
+  \cA(m_1,\nu)+\cE(\dot m,\nu)=\tfrac{c_1}2\,\nu(I) .
+\end{equation}
+Moreover $\cE(m_1,\dot m)=0$, $\cA(m_1,\dot m)=-\cE(\dot m)$, $\cA(\dot m,m_1)=\cE(\dot m)$, and
+$\cE(\dot m)=\kappa''(1)$, where $\kappa(\theta)=\kappa_\theta$.
+\end{lemma}
+
+\begin{proof}
+Let $r=2/(2-\gamma)$. For $\theta\in[\tfrac12,2]$ the exponents $p_\theta,q_\theta$ lie in $[p_2,q_2]$, and
+$p_2>\gamma>\gamma/2$. Fix $\eta>0$ with $p_2-\eta>\gamma/2$; then there is a constant $C$ such that
+\begin{equation}\label{eq:dom}
+  w_\theta(t)+|\partial_\theta w_\theta(t)|\le C\,\bigl(u(1-u)\bigr)^{p_2-\eta-1}=:V(t),\qquad \theta\in[\tfrac12,2],
+\end{equation}
+since $\partial_\theta w_\theta=p_\theta'[\log\tfrac u{1-u}-\psi(p_\theta)+\psi(q_\theta)]w_\theta$ and logarithms are
+dominated by small negative powers. The function $V$ belongs to $L^r(I)$, because $(p_2-\eta-1)r>-1$. By the
+Hardy--Littlewood--Sobolev inequality \citep[Theorem~4.3]{LL}, every measure with a
+density bounded by a multiple of $V$ has finite energy; in particular $\dot m\in\cM$.
+
+Fix $t\in(0,T)$ and differentiate the identity $\theta(\Lp m_\theta)(t)+(\Lf m_\theta)(t)=c_\theta$ at $\theta=1$.
+By~\eqref{eq:dom}, the integrands $(t-s)^{-\gamma}\partial_\theta w_\theta(s)$ on $(0,t)$ and
+$(s-t)^{-\gamma}\partial_\theta w_\theta(s)$ on $(t,T)$ are dominated by integrable functions uniformly in
+$\theta\in[\tfrac12,2]$, so we may differentiate under the integral sign:
+\[
+  (\Lp m_1)(t)+(\Lp\dot m)(t)+(\Lf\dot m)(t)=c'(1)\qquad\text{for every }t\in(0,T).
+\]
+Integrating against $\nu\in\cM$ yields $\cA(m_1,\nu)+\cE(\dot m,\nu)=c'(1)\,\nu(I)$. The defining equation of $m_1$,
+tested against $\dot m$, gives $\cE(m_1,\dot m)=0$. Taking $\nu=m_1$ in the preceding identity yields
+$c'(1)=\cA(m_1,m_1)=\kappa_1=\tfrac{c_1}2$, which is~\eqref{eq:dotm}; taking $\nu=\dot m$ gives
+$\cA(m_1,\dot m)=-\cE(\dot m)$, and hence $\cA(\dot m,m_1)=\cE(m_1,\dot m)-\cA(m_1,\dot m)=\cE(\dot m)$.
+
+For the last claim, $\cE(m_1,m_\theta-m_1)=0$ gives $\cE(m_\theta-m_1)=\cE(m_\theta)-\cE(m_1)=2(\kappa_\theta-\kappa_1)$.
+By the mean value theorem and~\eqref{eq:dom}, the densities of $(m_\theta-m_1)/(\theta-1)$ are bounded by $V$
+and converge pointwise to that of $\dot m$; by dominated convergence in $L^r$ and the
+Hardy--Littlewood--Sobolev inequality, $\cE\bigl((m_\theta-m_1)/(\theta-1)-\dot m\bigr)\to0$. Therefore
+\[
+  \cE(\dot m)=\lim_{\theta\to1}\frac{2(\kappa_\theta-\kappa_1)}{(\theta-1)^2}=\kappa''(1),
+\]
+since $\kappa$ is smooth near $1$ and the symmetry $\kappa_{1/\theta}=\kappa_\theta$ implies $\kappa'(1)=0$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:lone}]
+Write $n=N-1$, $e=\cE(\dot m)$ and $\mu=m_1+n\,\dot m$, which is the measure in~\eqref{eq:lone}. The aggregate
+flow is $M=nm_1+\mu=Nm_1+n\dot m$. For a deviation $h\in\cM$ with $h(I)=0$, the linear term
+in~\eqref{eq:variation} is
+\[
+  \cA(M,h)+\cA(h,\mu)=\bigl[\cA(m_1,h)+\cA(h,m_1)\bigr]+n\bigl[\cA(m_1,h)+\cE(\dot m,h)\bigr]=c_1h(I)+n\tfrac{c_1}2h(I)=0,
+\]
+by the equation of $m_1$ and~\eqref{eq:dotm}. Hence $\mu$ is the unique best response. By
+Lemma~\ref{lem:dotm},
+\begin{align*}
+  J_D&=\cA(Nm_1+n\dot m,\,m_1+n\dot m)=N\kappa_1+Nn\,\cA(m_1,\dot m)+n\,\cA(\dot m,m_1)+n^2\cA(\dot m,\dot m)\\
+     &=N\kappa_1-Nne+ne+\tfrac12n^2e=N\kappa_1-\tfrac12n^2e,\\
+  J_C&=\cA(Nm_1+n\dot m,\,m_1)=N\kappa_1+ne .
+\end{align*}
+With $\vartheta=e/\kappa_1$ these are the formulas~\eqref{eq:lonecost}. Since $c''(1)=2\kappa'(1)+2\kappa''(1)=2e$
+and $c_1=2\kappa_1$, we also have $\vartheta=c''(1)/c_1$. By the limit at the end of the proof of Lemma~\ref{lem:dotm},
+$\chi=\lim_{\theta\downarrow1}(\theta+1)^2(\kappa_\theta-\kappa_1)/(\theta-1)^2=2\kappa''(1)=2e=2\vartheta\kappa_1$.
+
+It remains to compute $\kappa''(1)/\kappa_1$. In the notation of the proof of Proposition~\ref{prop:monotone},
+$\kappa_\theta$ is a constant times $f(z_\theta)$ with $f$ even, so $f'(0)=0$ and
+\[
+  \frac{\kappa''(1)}{\kappa_1}=\frac{f''(0)}{f(0)}\,z'(1)^2=\bigl(\log f\bigr)''(0)\,\frac{\cot^2(\pi\gamma/2)}{4\pi^2}
+  =\bigl[2\psi'(\tfrac12)-2\psi'(\bar m)\bigr]\frac{\cot^2(\pi\gamma/2)}{4\pi^2},
+\]
+where we used $z'(1)=-p_1'$ and differentiated~\eqref{eq:logderiv}. This gives~\eqref{eq:vartheta}, which is
+positive because $\psi'$ is strictly decreasing on $(0,\infty)$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:sellstandstill}(iii)]
+Let $a=(1-\gamma)/2$ and $u=t/T$. By~\eqref{eq:potentials} with $\theta=1$, $(\Lp m_1)(t)=c_1\,I_u(a,a)$, a
+nondecreasing function of $t$, and since $1\le(1-v)^{a-1}\le2^{1-a}$ for $0\le v\le\tfrac12$,
+\[
+  \frac{u^a}{a\,B(a,a)}\ \le\ I_u(a,a)\ \le\ \frac{2^{1-a}\,u^a}{a\,B(a,a)},\qquad 0\le u\le\tfrac12 .
+\]
+Let $\tau=T\,N^{-2/(1+\gamma)}$, so that $\tau\le T/2$ and $N(\tau/T)^a=(T/\tau)^\gamma=N^{2\gamma/(1+\gamma)}$. For the
+upper bound let $\nu$ be the image of $m_1$ under $t\mapsto\tau t/T$, a probability measure on $[0,\tau]$ with
+$\cE(\nu)=(T/\tau)^\gamma\,\cE(m_1)$, by the homogeneity of the kernel. In the notation of the proof of~(ii),
+\[
+  J(\nu)\le(N-1)\,(\Lp m_1)(\tau)+\tfrac12\cE(\nu)\le\Bigl[\frac{2^{1-a}c_1}{a\,B(a,a)}+\kappa_1\Bigr]N^{2\gamma/(1+\gamma)} .
+\]
+For the lower bound let $\nu\in\cM$ be a probability measure. If $\nu([0,\tau])\ge\tfrac12$, then
+$\tfrac12\cE(\nu)\ge\tfrac12G(\tau)\,\nu([0,\tau])^2\ge\tfrac18\lambda\tau^{-\gamma}$, because $G\ge G(\tau)$ at distances up
+to $\tau$. Otherwise $\nu((\tau,T])\ge\tfrac12$ and
+$(N-1)\,\cA(m_1,\nu)\ge\tfrac12(N-1)\,(\Lp m_1)(\tau)\ge c_1N^{2\gamma/(1+\gamma)}/(4a\,B(a,a))$, since $N-1\ge N/2$. In
+both cases $J(\nu)$ is at least a multiple of $\lambda T^{-\gamma}N^{2\gamma/(1+\gamma)}$ that depends on $\gamma$ only,
+because $c_1$ and $\kappa_1$ are such multiples of $\lambda T^{-\gamma}$.
+\end{proof}
+
+\subsection{Numerical method}\label{sec:numerics}
+
+Let $0=t_0<t_1<\dots<t_n=T$ and let $V_n\subset\cM$ be the subspace of signed measures with a density that is
+constant on each cell $(t_{k-1},t_k)$. On $V_n$ the form $\theta\cA(\mu,\nu)+\cA(\nu,\mu)$ is positive definite,
+because its value at $\nu=\mu$ is $\tfrac{1+\theta}2\cE(\mu)$; hence there is a unique $m^n_\theta\in V_n$ of unit
+mass that satisfies~\eqref{eq:mtheta}, with some constant, for all $\nu\in V_n$. All computations use these
+discrete solutions on grids graded toward both endpoints, $t_j=T\sin^2(\pi j/2n)$. With
+$F(x)=\int_0^x(x-u)\,G(u)\,\dd u$, the integral of $G(t-s)$ over a source cell $[\alpha_1,\beta_1]$ and a later
+target cell $[\alpha_2,\beta_2]$ is
+$F(\beta_2-\alpha_1)-F(\alpha_2-\alpha_1)-F(\beta_2-\beta_1)+F(\alpha_2-\beta_1)$, and the ordered integral over a
+single cell of width $\ell$ is $F(\ell)$. For every kernel considered here, $F$ is available in closed form, so
+the cell integrals are exact and the discrete equations reduce to linear systems of size $n+1$. Because the
+discrete solutions themselves belong to $V_n$, the identities of Proposition~\ref{prop:gram} and
+Theorem~\ref{thm:commit} hold identically on $V_n$; we verify them up to floating-point rounding as a check on the
+code. Compared with the closed forms of Theorem~\ref{thm:power}, the relative errors of $c_6$, $c_0$ and $c_1$ at
+$\gamma=0.26$, $0.42$ and $0.48$ are below $4\times10^{-6}$ for $n=200$ and below $10^{-6}$ for $n=400$. Numbers
+quoted for other kernels, for the regularized games of Section~\ref{sec:robust} and for the game without purchases
+of Proposition~\ref{prop:sellonly} were computed with $n$ between $160$ and $1200$ and are stable to the digits
+shown.
+
+\end{document}

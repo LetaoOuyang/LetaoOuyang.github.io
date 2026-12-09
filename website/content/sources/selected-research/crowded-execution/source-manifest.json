@@ -1,0 +1,13 @@
+{
+  "repository": "LetaoOuyang/RESEARCH-Crowded-Execution-under-Singular-Price-Impact",
+  "commit": "8b9e04efb8dedea79fc303039628de5a055c78e3",
+  "commitDate": "2026-12-09T00:37:44-05:00",
+  "fetchedWith": "Authenticated Git checkout at the exact commit; git show bytes checked against Git blob SHA-1",
+  "files": [
+    {
+      "path": "paper/source/manuscript.tex",
+      "sha": "9fa3a4b72e8af37182911771bc82cc393cd2788d",
+      "size": 182575
+    }
+  ]
+}
